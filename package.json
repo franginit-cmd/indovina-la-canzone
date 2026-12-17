@@ -1,0 +1,13 @@
+{
+  "name": "indovina-la-canzone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gioco musicale a squadre con prenotazione dal telefono, su Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
