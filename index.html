@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indovina la canzone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6e6,#14100e);--card:light-dark(#ffffff,#221c19);--ink:light-dark(#1b1412,#fbf1e4);--mute:light-dark(#6d5f57,#b6a69a);--acc:#ff4b2b;--sun:#ffc21a;--line:light-dark(#ead9c2,#3a302b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;font-size:16px}
+button{min-height:44px;border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,textarea{width:100%;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+[hidden]{display:none!important}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{min-height:100vh;display:grid;grid-template-rows:auto 1fr;background:var(--acc);color:#1b1412}
+.disc{display:grid;place-items:center;padding:28px 16px 8px}
+.disc svg{width:min(46vw,240px);height:auto;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero{max-width:900px;margin:0 auto;padding:8px 16px 40px;text-align:center}
+.hero h1{font-size:clamp(36px,8vw,64px);color:#1b1412}
+.hero p{max-width:56ch;margin:10px auto 26px;font-size:17px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;text-align:left}
+.pick button{background:#1b1412;color:#fff6e6;padding:20px;border-radius:18px;text-align:left;display:grid;gap:4px}
+.pick button b{font-family:"Bowlby One",sans-serif;font-weight:400;font-size:24px;color:var(--sun)}
+.pick button span{font-weight:400;font-size:15px;opacity:.85}
+</style>
+<section id="home">
+  <div class="disc" aria-hidden="true">
+    <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="#1b1412"/><circle cx="100" cy="100" r="80" fill="none" stroke="#3a302b" stroke-width="2"/><circle cx="100" cy="100" r="66" fill="none" stroke="#3a302b" stroke-width="2"/><circle cx="100" cy="100" r="52" fill="none" stroke="#3a302b" stroke-width="2"/><circle cx="100" cy="100" r="34" fill="#ffc21a"/><path d="M100 76a24 24 0 0 1 24 24" stroke="#ff4b2b" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="100" cy="100" r="5" fill="#1b1412"/><path d="M40 52 Q60 30 88 26" stroke="#fff6e6" stroke-opacity=".25" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+  </div>
+  <div class="hero">
+    <h1>Indovina la canzone</h1>
+    <p>Dieci giochi musicali a squadre: parte un brano, ci si prenota dal telefono e chi preme per primo risponde.</p>
+    <div class="pick">
+      <button id="goHost"><b>Schermo</b><span>Per il conduttore: tabellone, giochi, brani e punteggi. Da aprire sulla TV o sul computer.</span></button>
+      <button id="goPlay"><b>Telefono</b><span>Per i giocatori: inserisci il codice partita e prenotati col pulsante.</span></button>
+    </div>
+  </div>
+</section>
+
+<style>
+#host{min-height:100vh}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;background:#1b1412;color:#fff6e6}
+.bar h2{font-size:22px;color:var(--sun)}
+.code{display:flex;gap:10px;align-items:center}
+.code b{font-family:"Bowlby One",sans-serif;font-weight:400;font-size:30px;letter-spacing:.08em;background:var(--acc);color:#1b1412;padding:2px 14px;border-radius:10px}
+.conn{font-size:13px;opacity:.8}
+.modes{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;background:var(--acc);scroll-snap-type:x proximity}
+.modes button{flex:none;background:rgba(27,20,18,.14);color:#1b1412;border-radius:99px;padding:8px 16px;scroll-snap-align:start}
+.modes button[aria-pressed=true]{background:#1b1412;color:var(--sun)}
+.stage{max-width:1240px;margin:0 auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:16px;align-content:start}
+.round{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.round .big{font-size:28px}
+.how{margin:-8px 0 0;color:var(--mute)}
+.hint{background:var(--sun);color:#1b1412;border-radius:14px;padding:12px 16px;font-size:clamp(20px,3vw,30px);font-weight:700;text-align:center}
+.status{border-radius:18px;padding:26px 20px;text-align:center;min-height:190px;display:grid;place-items:center;align-content:center;gap:6px;background:var(--bg);border:2px dashed var(--line);transition:background .2s}
+.status .big{font-size:clamp(30px,5vw,52px)}
+.status.on{border-style:solid}
+.answer{font-size:22px;font-weight:700;text-align:center}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px}
+.ctrls .go{background:var(--acc);color:#1b1412}
+.ctrls .ok{background:#1f9d55;color:#fff}
+.ctrls .ko{background:#c62828;color:#fff}
+.audio{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border-radius:14px;border:2px solid var(--line)}
+.audio button{background:#1b1412;color:var(--sun)}
+.sp{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+.queue{display:flex;flex-wrap:wrap;gap:8px}
+.queue span{padding:4px 10px;border-radius:99px;font-size:14px;font-weight:700;color:#1b1412}
+.side{display:grid;gap:20px;align-content:start}
+.scores{display:grid;gap:10px}
+.team{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;color:#1b1412}
+.team .pts{font-family:"Bowlby One",sans-serif;font-size:34px;line-height:1}
+.team .nm{font-weight:700;font-size:18px}
+.team .who{font-size:13px;opacity:.8}
+.team .adj{display:flex;gap:4px}
+.team .adj button{min-height:36px;min-width:36px;padding:0;background:rgba(0,0,0,.18);color:#1b1412;border-radius:8px}
+.team.out{opacity:.45}
+.kar{border-radius:18px;padding:18px;background:#1b1412;color:#fff6e6;display:grid;gap:12px}
+.kar .big{font-size:clamp(26px,4vw,40px);color:var(--sun)}
+.kar a{color:var(--sun);font-weight:700}
+.kar .ctrls button{background:var(--sun);color:#1b1412}
+.kar .ctrls button.no{background:#3a302b;color:#fff6e6}
+.kar ol{margin:0;padding-left:20px}
+details.set{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+details.set summary{font-weight:700;cursor:pointer;min-height:32px}
+.set label{display:block;font-weight:600;margin:12px 0 6px}
+.set textarea{min-height:190px;font-size:14px;font-family:ui-monospace,Menlo,monospace}
+.trow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;margin-bottom:8px}
+.trow input[type=color]{padding:2px;height:44px}
+</style>
+<section id="host" hidden>
+  <div class="bar">
+    <h2>Indovina la canzone</h2>
+    <div class="code"><span>Codice partita</span><b id="hCode">----</b></div>
+    <span class="conn" id="hConn">Collegamento…</span>
+  </div>
+  <nav class="modes" id="hModes" aria-label="Tipo di gioco"></nav>
+  <div class="stage">
+    <div class="board">
+      <div class="round"><span class="big" id="hMode">Canzoni famose</span><span class="small" id="hLeft"></span></div>
+      <p class="how" id="hHow"></p>
+      <div class="hint" id="hHint" hidden></div>
+      <div class="audio" id="hAudio" hidden>
+        <button id="aRev">▶ Suona al contrario</button>
+        <button id="aFwd">▶ Suona normale</button>
+        <button id="aStop">■ Stop</button>
+        <span class="small" id="aInfo"></span>
+      </div>
+      <div class="audio" id="hSpot" hidden>
+        <button id="spPlayB">▶ Riproduci</button>
+        <button id="spPauseB">❚❚ Pausa</button>
+        <button id="spRestart">⟲ Dall'inizio</button>
+        <span class="small" id="spMsg"></span>
+      </div>
+      <div class="status" id="hStatus"><span class="big" id="hBig">Pronti?</span><span id="hSub"></span></div>
+      <div class="answer" id="hAns" hidden></div>
+      <div class="ctrls">
+        <button class="go" id="bOpen">Via!</button>
+        <button class="ok" id="bOk" disabled>Giusto</button>
+        <button class="ko" id="bKo" disabled>Sbagliato</button>
+        <button class="ok" id="bCheck" hidden>Verifica gli anni</button>
+        <button id="bReveal">Mostra risposta</button>
+        <button id="bNext">Brano successivo</button>
+      </div>
+      <div class="kar" id="hKar" hidden>
+        <span class="big" id="kTitle">Facciamo il karaoke?</span>
+        <div class="ctrls" id="kAsk"><button id="kYes">Sì, karaoke!</button><button class="no" id="kNo">No, avanti</button></div>
+        <div id="kOn" hidden>
+          <ol>
+            <li>Su Spotify riporta il brano all'inizio e apri il <b>testo</b> (icona del microfono in basso, o «Testo» sotto la copertina sul telefono).</li>
+            <li>Oppure usa una base karaoke: <a id="kYt" href="#" target="_blank" rel="noopener">cerca «karaoke» su YouTube</a>.</li>
+          </ol>
+          <div class="ctrls" style="margin-top:12px"><button id="kBonus">+1 alla squadra che canta</button><button class="no" id="kEnd">Fine karaoke, brano successivo</button></div>
+        </div>
+      </div>
+      <a class="sp" id="hSp" href="#" target="_blank" rel="noopener" hidden>▶ Apri questo brano in Spotify</a>
+      <div><span class="small" id="hQLabel">Ordine delle prenotazioni</span><div class="queue" id="hQueue"></div></div>
+    </div>
+    <div class="side">
+      <div class="scores" id="hScores"></div>
+      <details class="set" open>
+        <summary id="sumSongs">Brani del gioco</summary>
+        <div id="upWrap" hidden>
+          <label for="up">Carica i file audio (MP3): il nome del file è la risposta</label>
+          <input id="up" type="file" accept="audio/*" multiple>
+          <p class="small">I file restano solo su questo computer. Dopo aver ricaricato la pagina vanno caricati di nuovo.</p>
+        </div>
+        <label for="songs" id="songsLbl">Una riga per brano</label>
+        <textarea id="songs" spellcheck="false"></textarea>
+        <p class="small" id="songsHelp"></p>
+      </details>
+      <details class="set" id="spSet">
+        <summary id="spSum">Spotify</summary>
+        <p class="small" id="spStat"></p>
+        <div id="spOff">
+          <label for="spCid">Client ID della tua app Spotify</label>
+          <input id="spCid" autocomplete="off" spellcheck="false">
+          <p class="small">Redirect URI da registrare nell'app Spotify: <code id="spRedir"></code></p>
+          <button id="spLogin">Collega Spotify</button>
+        </div>
+        <div id="spOnBox" hidden>
+          <label for="spPl">Link di una tua playlist Spotify</label>
+          <input id="spPl" placeholder="https://open.spotify.com/playlist/…" autocomplete="off">
+          <label><input type="checkbox" id="spMix" style="width:auto;margin-right:8px">Mescola i brani</label>
+          <div class="ctrls"><button id="spImport">Importa nel gioco attuale</button><button id="spOut">Scollega</button></div>
+          <p class="small">Il computer deve avere Spotify aperto (app o web player): il gioco lo comanda da qui.</p>
+        </div>
+      </details>
+      <details class="set">
+        <summary>Squadre e punti</summary>
+        <div id="tEdit"></div>
+        <label for="pts">Punti per risposta giusta</label>
+        <input id="pts" type="number" min="1" max="10" value="1">
+        <p><button id="bReset">Azzera punteggi</button></p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+#play{min-height:100vh;display:grid;grid-template-rows:auto 1fr;background:var(--tc,var(--bg));transition:background .3s}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#1b1412;color:#fff6e6}
+.pbar b{color:var(--sun)}
+.join{max-width:460px;width:100%;margin:0 auto;padding:24px 16px;display:grid;gap:14px;align-content:start}
+.join h2{font-size:30px}
+.join label{font-weight:600}
+#pCode{text-transform:uppercase;letter-spacing:.2em;font-size:24px;text-align:center;font-weight:700}
+.tpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tpick button{color:#1b1412;min-height:64px;font-size:18px}
+.buzzwrap{display:grid;place-items:center;align-content:center;gap:16px;padding:20px 16px;text-align:center}
+#pModeName{font-family:"Bowlby One",sans-serif;font-size:22px;color:#1b1412}
+#buzz{width:min(78vw,340px);aspect-ratio:1;border-radius:50%;font-family:"Bowlby One",sans-serif;font-weight:400;font-size:clamp(34px,10vw,52px);background:#ff4b2b;color:#1b1412;box-shadow:0 14px 0 #8f1f0c,0 20px 30px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+#buzz:active:not(:disabled){transform:translateY(10px);box-shadow:0 4px 0 #8f1f0c,0 8px 14px rgba(0,0,0,.35)}
+#buzz:disabled{opacity:1;filter:grayscale(.85) brightness(.85)}
+.year{display:grid;gap:10px;width:min(86vw,340px)}
+#pYear{font-size:44px;text-align:center;font-weight:700;letter-spacing:.1em}
+#pSend{background:#1b1412;color:var(--sun);min-height:60px;font-size:20px}
+#pMsg{font-family:"Bowlby One",sans-serif;font-size:24px;color:#1b1412;background:#fff6e6;padding:8px 18px;border-radius:14px}
+.pme{font-weight:700;color:#1b1412}
+</style>
+<section id="play" hidden>
+  <div class="pbar"><span>Partita <b id="pShow">----</b></span><span class="conn" id="pConn"></span></div>
+  <div class="join" id="pJoin">
+    <h2>Entra in partita</h2>
+    <label for="pCode">Codice partita (lo vedi sullo schermo)</label>
+    <input id="pCode" maxlength="4" autocomplete="off">
+    <label for="pNick">Il tuo nome</label>
+    <input id="pNick" maxlength="20" autocomplete="nickname">
+    <button id="pIn" style="background:var(--acc);color:#1b1412">Entra</button>
+    <div id="pTeams" hidden>
+      <p><b>Scegli la tua squadra</b></p>
+      <div class="tpick" id="pTpick"></div>
+    </div>
+    <p class="small" id="pHint"></p>
+  </div>
+  <div class="buzzwrap" id="pGame" hidden>
+    <span id="pModeName"></span>
+    <span class="pme" id="pMe"></span>
+    <button id="buzz" disabled>PRENOTA</button>
+    <div class="year" id="pYearBox" hidden>
+      <label for="pYear" class="pme">Di che anno è?</label>
+      <input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="1985">
+      <button id="pSend">Invia l'anno</button>
+    </div>
+    <span id="pMsg">Aspetta il via</span>
+    <button id="pChange" style="background:rgba(0,0,0,.25);color:#1b1412">Cambia squadra</button>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLORS=['#ff8a3d','#4fb3ff','#ffd23f','#5ee08a','#ff7ac6','#b89cff'];
+const DEF=[['Arancioni',0],['Azzurri',1],['Gialli',2],['Verdi',3]].map(([n,i])=>({n,c:COLORS[i]}));
+const MODES=[
+ {id:'famose',n:'Canzoni famose',how:'Riconosci titolo e cantante.',ex:'Volare - Domenico Modugno\nBohemian Rhapsody - Queen\nVamos a la playa - Righeira\nBillie Jean - Michael Jackson\nAlbachiara - Vasco Rossi\nWannabe - Spice Girls'},
+ {id:'cartoni',n:'Cartoni animati',how:'Indovina il cartone dalla sigla.',ex:'Pokémon\nDragon Ball\nHolly e Benji\nLupin III\nI Puffi\nHeidi'},
+ {id:'contrario',n:'Canzone al contrario',how:'Il brano suona al contrario: indovina qual è.',audio:1,ex:''},
+ {id:'intro',n:'Intro flash',how:'Fai sentire solo i primi 5 secondi, poi ferma la musica.',ex:'Smells Like Teen Spirit - Nirvana\nSeven Nation Army - The White Stripes\nSweet Child O\' Mine - Guns N\' Roses\nAnother One Bites the Dust - Queen\nSapore di sale - Gino Paoli\nThriller - Michael Jackson'},
+ {id:'anno',n:'Indovina l\'anno',how:'Chi si prenota dice a voce l\'anno del brano: decidi tu se accettare anche un anno vicino.',yr:1,ex:'Volare - Domenico Modugno | 1958\nBohemian Rhapsody - Queen | 1975\nAlbachiara - Vasco Rossi | 1979\nBillie Jean - Michael Jackson | 1983\nWannabe - Spice Girls | 1996\nVamos a la playa - Righeira | 1983'},
+ {id:'sigle',n:'Sigle TV e film',how:'Indovina il film o la serie.',ex:'Friends\nStar Wars\nIl Padrino\nMission: Impossible\nGhostbusters\nTitanic'},
+ {id:'continua',n:'Continua la canzone',how:'Ferma la musica: la squadra prenotata deve cantare come continua.',ex:'Azzurro - Adriano Celentano\nIl cielo in una stanza - Mina\nLa canzone del sole - Lucio Battisti\nSarà perché ti amo - Ricchi e Poveri\nGloria - Umberto Tozzi\nL\'italiano - Toto Cutugno'},
+ {id:'cantante',n:'Indovina il cantante',how:'Basta il nome di chi canta.',ex:'Bad Guy - Billie Eilish\nRolling in the Deep - Adele\nVita spericolata - Vasco Rossi\nShape of You - Ed Sheeran\nLa solitudine - Laura Pausini\nUptown Funk - Mark Ronson e Bruno Mars'},
+ {id:'decenni',n:'Anni 80 · 90 · 2000',how:'Una manche per decennio: titolo e cantante.',ex:'Take On Me - a-ha | indizio: anni \'80\nLike a Virgin - Madonna | indizio: anni \'80\nWonderwall - Oasis | indizio: anni \'90\nBlue (Da Ba Dee) - Eiffel 65 | indizio: anni \'90\nCrazy in Love - Beyoncé | indizio: anni 2000\nHey Ya! - OutKast | indizio: anni 2000'},
+ {id:'tradotta',n:'Titolo tradotto',how:'Leggi il titolo in italiano: indovina la canzone originale.',ex:'Hotel California - Eagles | indizio: Albergo California\nDon\'t Stop Me Now - Queen | indizio: Non fermarmi adesso\nI Will Survive - Gloria Gaynor | indizio: Sopravviverò\nHighway to Hell - AC/DC | indizio: Autostrada per l\'inferno\nSmells Like Teen Spirit - Nirvana | indizio: Odora di spirito adolescente\nBorn in the U.S.A. - Bruce Springsteen | indizio: Nato negli Stati Uniti'}
+];
+const MI=id=>MODES.find(m=>m.id===id)||MODES[0];
+const store={get(k,d){try{const v=localStorage.getItem('igc_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('igc_'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#cccccc';
+
+let room=null,gr=null;
+/* --- collegamento in tempo reale col server Cloudflare (WebSocket) --- */
+function makeRoom(){return{join:async name=>{
+  const peers=new Map();let my=null,ws=null,hs=[],cs=[],alive=false,closed=false;const me={};
+  const proto=location.protocol==='https:'?'wss:':'ws:';
+  const snap=()=>[...peers.values()];
+  const fire=(j,u,l)=>{const ch={peers:snap(),joined:j,updated:u,left:l};hs.forEach(f=>{try{f(ch)}catch(e){console.error(e)}})};
+  const setConn=v=>{alive=v;cs.forEach(f=>f(v))};
+  const send=()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'pr',pr:me}))};
+  function open(){
+    ws=new WebSocket(`${proto}//${location.host}/ws/${name}`);
+    ws.onopen=()=>{setConn(true);send()};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.t==='hello'){my=m.id;const p={peer:my,presence:{...me},updatedAt:Date.now(),isMe:true};peers.set(my,p);fire([p],[],[])}
+      else if(m.t==='peers'){for(const k of [...peers.keys()])if(k!==my)peers.delete(k);
+        const j=(m.list||[]).map(a=>{const p={peer:a.id,presence:a.pr||{},updatedAt:a.at,isMe:false};peers.set(a.id,p);return p});fire(j,[],[])}
+      else if(m.t==='upd'){if(m.id===my)return;const had=peers.has(m.id);const p={peer:m.id,presence:m.pr||{},updatedAt:m.at,isMe:false};peers.set(m.id,p);fire(had?[]:[p],had?[p]:[],[])}
+      else if(m.t==='left'){const p=peers.get(m.id);if(p){peers.delete(m.id);fire([],[],[p])}}};
+    ws.onclose=()=>{setConn(false);if(my)peers.delete(my);my=null;if(!closed)setTimeout(open,1500)};
+  }
+  open();
+  const ping=setInterval(()=>{if(ws&&ws.readyState===1)ws.send('{"t":"ping"}')},25000);
+  return{
+    presence:async patch=>{for(const k in patch){if(patch[k]===null)delete me[k];else me[k]=patch[k]}if(my&&peers.has(my))peers.set(my,{...peers.get(my),presence:{...me}});send()},
+    onPeers:f=>{hs.push(f);return()=>{hs=hs.filter(x=>x!==f)}},
+    peers:snap,connected:()=>alive,
+    onConnection:f=>{cs.push(f);setTimeout(()=>f(alive));return()=>{cs=cs.filter(x=>x!==f)}},
+    leave:async()=>{closed=true;clearInterval(ping);try{ws.close()}catch(e){}}
+  }}}}
+const roomP=Promise.resolve(makeRoom());
+function show(m){$('home').hidden=m!=null;$('host').hidden=m!=='host';$('play').hidden=m!=='play';
+  const h=m==='host'?'#schermo':m==='play'?'#telefono':'';if(location.hash!==h)history.replaceState(null,'',h||location.pathname)}
+$('goHost').onclick=()=>{show('host');startHost()};
+$('goPlay').onclick=()=>{show('play');startPlay()};
+
+/* ================= CONDUTTORE ================= */
+let S=null;
+function newCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function fresh(){return{code:newCode(),teams:DEF.map(t=>({...t})),scores:[0,0,0,0],mode:'famose',lists:{},idxs:{},r:1,ph:'wait',q:[],lock:[],guess:{},ans:'',kar:null}}
+function parse(l){const f=l.split('|').map(x=>x.trim());const o={t:f[0]||'',u:'',y:null,h:''};
+  for(const x of f.slice(1)){if(/^https:\/\/open\.spotify\.com\//.test(x))o.u=x;else if(/^\d{4}$/.test(x))o.y=+x;else if(x)o.h=x.replace(/^indizio:\s*/i,'')}return o}
+function list(){return $('songs').value.split('\n').map(l=>l.trim()).filter(Boolean).map(parse)}
+function idx(){const n=list().length;return Math.min(S.idxs[S.mode]||0,Math.max(0,n-1))}
+function pub(){if(!gr||!S)return;const m=MI(S.mode);
+  gr.presence({h:{teams:S.teams,ph:S.ph,r:S.r,mode:m.n,anno:m.anno?1:0,first:S.q[0]||null,lock:S.lock,ans:S.ph==='rev'?S.ans:null,kar:S.ph==='rev'&&S.kar===1?1:0}}).catch(()=>{})}
+function save(){S.lists[S.mode]=$('songs').value;store.set('host2',S)}
+
+async function startHost(){
+  if(!S)S=window.claude?.hot?.data?.S||store.get('host2',null)||fresh();
+  S.guess=S.guess||{};
+  $('hCode').textContent=S.code;loadList();renderHost();
+  room=await roomP;
+  if(!room){$('hConn').textContent='Collegamento non disponibile: i telefoni non possono collegarsi';return}
+  try{gr=await room.join('g-'+S.code.toLowerCase())}catch(e){$('hConn').textContent='Non riesco ad aprire la partita';return}
+  gr.onConnection(c=>{$('hConn').textContent=c?'Collegato':'Ricollegamento…'});
+  gr.onPeers(onHostPeers);pub();
+}
+function loadList(){const m=MI(S.mode);$('songs').value=S.lists[S.mode]??m.ex;
+  $('upWrap').hidden=!m.audio;
+  $('songsLbl').textContent=m.yr?'Una riga per brano: Titolo - Artista | anno':m.audio?'Risposte (una per file, nello stesso ordine)':'Una riga per brano: risposta | link Spotify | indizio (facoltativi)';
+  $('songsHelp').textContent=m.audio?'Le righe si riempiono da sole con i nomi dei file; puoi correggerle.':(S.lists[S.mode]==null?'Brani di esempio, da sostituire con i tuoi. ':'')+'Link: su Spotify, tre puntini sul brano → Condividi → Copia link.';
+  $('sumSongs').textContent='Brani: '+m.n}
+function onHostPeers(ch){
+  if(!S)return;const m=MI(S.mode);let added=false;
+  const cand=[...ch.joined,...ch.updated].filter(p=>p.presence?.p).sort((a,b)=>a.updatedAt-b.updatedAt);
+  for(const p of cand){const pr=p.presence.p,t=Number(pr.team);
+    if(!(t>=0&&t<S.teams.length))continue;
+    if(m.anno){const g=pr.year;if(S.ph==='open'&&g&&g.r===S.r&&!S.guess[t]&&Number.isFinite(+g.y)){S.guess[t]={y:Math.round(+g.y),nick:String(pr.nick||'?').slice(0,20)};added=true}continue}
+    if(pr.buzz!==S.r||!(S.ph==='open'||S.ph==='buzz')||S.lock.includes(t)||S.q.some(x=>x.peer===p.peer))continue;
+    S.q.push({peer:p.peer,nick:String(pr.nick||'?').slice(0,20),team:t});added=true}
+  if(added&&!m.anno&&S.ph==='open'){S.ph='buzz';ding();if(spOn()&&!m.audio)spPause()}
+  renderHost();if(added){pub();save()}
+}
+function ding(){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=880;o.frequency.setValueAtTime(660,a.currentTime+.12);g.gain.setValueAtTime(.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.35);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.36)}catch(e){}}
+
+function renderHost(){
+  const m=MI(S.mode),L=list(),i=idx(),cur=L[i];
+  S.ans=cur?cur.t+(m.yr&&cur.y?' ('+cur.y+')':''):'';
+  $('hModes').innerHTML=MODES.map(x=>`<button data-m="${x.id}" aria-pressed="${x.id===S.mode}">${esc(x.n)}</button>`).join('');
+  $('hMode').textContent=m.n;$('hHow').textContent=m.how;
+  $('hLeft').textContent=L.length?`Brano ${i+1} di ${L.length}`:(m.audio?'Carica i file audio qui accanto':'Aggiungi i brani qui accanto');
+  $('hHint').hidden=!(cur&&cur.h);$('hHint').textContent=cur&&cur.h?cur.h:'';
+  $('hAudio').hidden=!m.audio;const f=rev[i];$('aInfo').textContent=f?'':'Nessun file per questo brano';$('aRev').disabled=$('aFwd').disabled=!f;
+  const sp=$('hSp');if(cur&&cur.u&&!m.audio){sp.hidden=false;sp.setAttribute('href',cur.u)}else sp.hidden=true;
+  const st=$('hStatus'),first=S.q[0];st.classList.toggle('on',S.ph!=='wait');st.style.background='';st.style.color='';
+  const play=m.audio?'Fai partire l\'audio al contrario, poi premi «Via!»':'Fai partire il brano su Spotify, poi premi «Via!»';
+  if(S.ph==='wait'){$('hBig').textContent='Pronti?';$('hSub').textContent=play}
+  else if(S.ph==='open'){if(m.anno){const n=Object.keys(S.guess).length;$('hBig').textContent='Scrivete l\'anno!';$('hSub').textContent=`Risposte arrivate: ${n} di ${S.teams.length}`}
+    else{$('hBig').textContent='Prenotatevi!';$('hSub').textContent=S.lock.length?'Squadre escluse: '+S.lock.map(t=>S.teams[t].n).join(', '):'Il primo che preme risponde'}}
+  else if(S.ph==='buzz'&&first){st.style.background=col(S.teams[first.team].c);st.style.color='#1b1412';$('hBig').textContent=S.teams[first.team].n;$('hSub').textContent=first.nick+(m.id==='continua'?' si è prenotato: canta come continua!':' si è prenotato: ferma la musica e ascolta la risposta!')}
+  else if(S.ph==='rev'){$('hBig').textContent=S.win&&S.win.length?S.win.map(t=>'+'+(S.given?.[t]||0)+' '+S.teams[t].n).join(' · '):'Nessun punto';$('hSub').textContent='La risposta era:'}
+  $('hAns').hidden=S.ph!=='rev';$('hAns').textContent=S.ans;
+  spHookRender();
+  $('bOpen').disabled=S.ph!=='wait';
+  $('bOk').hidden=$('bKo').hidden=!!m.anno;$('bCheck').hidden=!m.anno;
+  $('bOk').disabled=$('bKo').disabled=S.ph!=='buzz';
+  $('bCheck').disabled=!(S.ph==='open'&&Object.keys(S.guess).length&&cur&&cur.y);
+  $('bReveal').disabled=S.ph==='rev';
+  $('hQLabel').textContent=m.anno?'Anni scritti dalle squadre':'Ordine delle prenotazioni';
+  if(m.anno)$('hQueue').innerHTML=Object.entries(S.guess).map(([t,g])=>`<span style="background:${col(S.teams[t]?.c)}">${esc(S.teams[t]?.n||'?')}: ${S.ph==='rev'||S.ph==='wait'?g.y:'✓'}${S.ph==='rev'&&cur&&cur.y?' ('+(g.y===cur.y?'esatto':'±'+Math.abs(g.y-cur.y))+')':''}</span>`).join('')||'<span class="small" style="color:var(--mute)">nessuno</span>';
+  else $('hQueue').innerHTML=S.q.map((x,k)=>`<span style="background:${col(S.teams[x.team].c)}">${k+1}. ${esc(x.nick)} · ${esc(S.teams[x.team].n)}</span>`).join('')||'<span class="small" style="color:var(--mute)">nessuna</span>';
+  $('hKar').hidden=S.ph!=='rev'||S.kar===0;$('kAsk').hidden=S.kar===1;$('kOn').hidden=S.kar!==1;
+  $('kTitle').textContent=S.kar===1?'Karaoke! Tutti a cantare':'Facciamo il karaoke?';
+  $('kYt').setAttribute('href','https://www.youtube.com/results?search_query='+encodeURIComponent((cur?cur.t:'')+' karaoke'));
+  $('kBonus').disabled=!(S.win&&S.win.length===1)||!!S.kb;
+  const counts=S.teams.map(()=>0);if(gr)for(const p of gr.peers()){const t=Number(p.presence?.p?.team);if(t>=0&&t<counts.length)counts[t]++}
+  $('hScores').innerHTML=S.teams.map((t,k)=>`<div class="team${S.lock.includes(k)?' out':''}" style="background:${col(t.c)}"><span class="pts">${S.scores[k]||0}</span><span><span class="nm">${esc(t.n)}</span><br><span class="who">${counts[k]} telefoni</span></span><span class="adj"><button data-a="${k}" data-d="-1" aria-label="Togli un punto a ${esc(t.n)}">−</button><button data-a="${k}" data-d="1" aria-label="Aggiungi un punto a ${esc(t.n)}">+</button></span></div>`).join('');
+  $('tEdit').innerHTML=S.teams.map((t,k)=>`<div class="trow"><input type="color" id="tc${k}" value="${col(t.c)}" aria-label="Colore squadra ${k+1}"><input id="tn${k}" value="${esc(t.n)}" maxlength="18" aria-label="Nome squadra ${k+1}"></div>`).join('')+
+    `<div class="ctrls"><button id="tAdd" ${S.teams.length>=6?'disabled':''}>+ Squadra</button><button id="tDel" ${S.teams.length<=2?'disabled':''}>− Squadra</button></div>`;
+}
+function setPh(ph){S.ph=ph;renderHost();pub();save()}
+function award(teams,extra){const p=Math.max(1,Number($('pts').value)||1);S.win=teams;S.given={};for(const t of teams){const v=p+(extra?.[t]||0);S.scores[t]=(S.scores[t]||0)+v;S.given[t]=v}}
+function resetRound(){stopAudio();S.r++;S.q=[];S.lock=[];S.guess={};S.win=null;S.given=null;S.kar=null;S.kb=0}
+$('hModes').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b||b.dataset.m===S.mode)return;save();S.mode=b.dataset.m;loadList();resetRound();setPh('wait')};
+$('bOpen').onclick=()=>{S.q=[];S.guess={};setPh('open')};
+$('bOk').onclick=()=>{const f=S.q[0];if(!f)return;award([f.team]);setPh('rev')};
+$('bKo').onclick=()=>{const f=S.q.shift();if(f&&!S.lock.includes(f.team))S.lock.push(f.team);S.q=S.q.filter(x=>!S.lock.includes(x.team));
+  if(S.lock.length>=S.teams.length){S.win=[];setPh('rev')}else setPh(S.q.length?'buzz':'open')};
+$('bCheck').onclick=()=>{const cur=list()[idx()];if(!cur||!cur.y)return;const e=Object.entries(S.guess).map(([t,g])=>[+t,Math.abs(g.y-cur.y)]);if(!e.length)return;
+  const best=Math.min(...e.map(x=>x[1])),w=e.filter(x=>x[1]===best).map(x=>x[0]),extra={};if(best===0)for(const t of w)extra[t]=1;award(w,extra);setPh('rev')};
+$('bReveal').onclick=()=>{if(S.ph!=='rev')S.win=[];setPh('rev')};
+$('bNext').onclick=()=>{const n=list().length;S.idxs[S.mode]=n?Math.min(idx()+1,n-1):0;resetRound();setPh('wait')};
+$('kYes').onclick=()=>{S.kar=1;renderHost();pub();save()};
+$('kNo').onclick=()=>$('bNext').click();
+$('kEnd').onclick=()=>$('bNext').click();
+$('kBonus').onclick=()=>{if(!(S.win&&S.win.length===1)||S.kb)return;S.scores[S.win[0]]=(S.scores[S.win[0]]||0)+1;S.kb=1;renderHost();pub();save()};
+$('bReset').onclick=()=>{S.scores=S.teams.map(()=>0);S.idxs={};resetRound();setPh('wait')};
+$('hScores').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const k=+b.dataset.a;S.scores[k]=Math.max(0,(S.scores[k]||0)+ +b.dataset.d);renderHost();pub();save()};
+$('tEdit').addEventListener('change',e=>{const m=e.target.id.match(/^t([cn])(\d)$/);if(!m)return;const t=S.teams[+m[2]];if(m[1]==='c')t.c=e.target.value;else t.n=e.target.value.trim()||t.n;renderHost();pub();save()});
+$('tEdit').addEventListener('click',e=>{if(e.target.id==='tAdd'&&S.teams.length<6){S.teams.push({n:'Squadra '+(S.teams.length+1),c:COLORS[S.teams.length]});S.scores.push(0)}
+  else if(e.target.id==='tDel'&&S.teams.length>2){S.teams.pop();S.scores.pop();S.lock=S.lock.filter(k=>k<S.teams.length);S.q=S.q.filter(x=>x.team<S.teams.length)}else return;renderHost();pub();save()});
+$('songs').addEventListener('input',()=>{if(S){renderHost();save()}});
+
+/* --- audio al contrario --- */
+let rev=[],actx=null,src=null;
+function stopAudio(){try{src?.stop()}catch(e){}src=null}
+$('up').onchange=async e=>{const files=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name));if(!files.length)return;
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();$('aInfo').textContent='Preparo i file…';$('hAudio').hidden=false;
+  rev=[];const names=[];
+  for(const f of files){try{const b=await actx.decodeAudioData(await f.arrayBuffer());const r=actx.createBuffer(b.numberOfChannels,b.length,b.sampleRate);
+      for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c).slice();d.reverse();r.copyToChannel(d,c)}rev.push({fwd:b,rev:r});names.push(f.name.replace(/\.[^.]+$/,'').replace(/_/g,' '))}
+    catch(err){names.push('(file non leggibile) '+f.name)}}
+  $('songs').value=names.join('\n');S.idxs[S.mode]=0;save();renderHost()};
+function playBuf(which){const f=rev[idx()];if(!f)return;actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume?.();stopAudio();src=actx.createBufferSource();src.buffer=f[which];src.connect(actx.destination);src.start()}
+$('aRev').onclick=()=>playBuf('rev');$('aFwd').onclick=()=>playBuf('fwd');$('aStop').onclick=stopAudio;
+
+/* ================= GIOCATORE ================= */
+let P={code:'',nick:'',team:null,buzz:null,year:null},host=null,gp=null;
+async function startPlay(){
+  const sv=store.get('player',null);if(sv){P.nick=sv.nick||'';P.code=sv.code||''}
+  $('pCode').value=P.code;$('pNick').value=P.nick;
+  room=await roomP;if(!room)$('pHint').textContent='Questo dispositivo non riesce a collegarsi alla partita: serve aver fatto l\'accesso a Claude con un account a cui è stata condivisa la pagina.';
+}
+$('pIn').onclick=async()=>{
+  const code=$('pCode').value.trim().toUpperCase(),nick=$('pNick').value.trim();
+  if(code.length!==4){$('pHint').textContent='Il codice ha 4 caratteri.';return}
+  if(!nick){$('pHint').textContent='Scrivi il tuo nome.';return}
+  P.code=code;P.nick=nick;store.set('player',{nick,code});
+  room=room||await roomP;if(!room){$('pHint').textContent='Collegamento non disponibile su questo dispositivo.';return}
+  $('pHint').textContent='Cerco la partita…';$('pIn').disabled=true;
+  try{if(gp)await gp.leave();gp=await room.join('g-'+code.toLowerCase())}catch(e){$('pHint').textContent='Non riesco a entrare. Riprova.';$('pIn').disabled=false;return}
+  $('pShow').textContent=code;
+  gp.onConnection(c=>{$('pConn').textContent=c?'● collegato':'○ ricollego…'});
+  gp.onPeers(ch=>{const h=ch.peers.find(p=>p.presence?.h&&!p.isMe);host=h?h.presence.h:null;renderPlay()});sendP();
+  setTimeout(()=>{if(!host)$('pHint').textContent='Partita non trovata: controlla il codice sullo schermo.';$('pIn').disabled=false},5000);
+};
+function sendP(){gp?.presence({p:{nick:P.nick,team:P.team,buzz:P.buzz,year:P.year}}).catch(()=>{})}
+function renderPlay(){
+  if(!host){if(P.team!=null){$('pMsg').textContent='Schermo non trovato';$('buzz').disabled=true}return}
+  const teams=Array.isArray(host.teams)?host.teams.slice(0,6):[];
+  if(P.team==null||P.team>=teams.length){
+    P.team=null;$('pGame').hidden=true;$('pJoin').hidden=false;$('pTeams').hidden=false;$('pHint').textContent='';
+    $('pTpick').innerHTML=teams.map((t,i)=>`<button data-t="${i}" style="background:${col(t.c)}">${esc(t.n)}</button>`).join('');
+    $('play').style.removeProperty('--tc');return}
+  const t=teams[P.team];$('pJoin').hidden=true;$('pGame').hidden=false;
+  $('play').style.setProperty('--tc',col(t.c));
+  $('pModeName').textContent=String(host.mode||'');$('pMe').textContent=P.nick+' · '+t.n;
+  const anno=!!host.anno;$('buzz').hidden=anno;$('pYearBox').hidden=!(anno&&host.ph==='open');
+  const lock=Array.isArray(host.lock)&&host.lock.includes(P.team),mine=P.buzz===host.r,f=host.first;
+  let msg='Aspetta il via',can=false;
+  if(anno){if(host.ph==='open'){const sent=P.year&&P.year.r===host.r;msg=sent?'Inviato: '+P.year.y:'Scrivi l\'anno e invia';$('pSend').disabled=!!sent}
+    else if(host.ph==='rev')msg=host.kar?'Karaoke! Canta 🎤':host.ans?'Era: '+host.ans:'Fine del brano'}
+  else if(host.ph==='open'){if(lock)msg='Squadra esclusa per questo brano';else if(mine)msg='Prenotato! Aspetta…';else{msg='VAI!';can=true}}
+  else if(host.ph==='buzz'){if(f&&f.team===P.team)msg=f.nick===P.nick&&mine?'Tocca a te!':'Risponde '+f.nick;else if(lock)msg='Squadra esclusa';else if(mine)msg='In coda…';else{msg='Prenota per il prossimo turno';can=true}}
+  else if(host.ph==='rev')msg=host.kar?'Karaoke! Canta 🎤':host.ans?'Era: '+host.ans:'Fine del brano';
+  $('pMsg').textContent=msg;$('buzz').disabled=!can;
+}
+$('pTpick').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;P.team=+b.dataset.t;P.buzz=null;P.year=null;sendP();renderPlay()};
+$('pChange').onclick=()=>{P.team=null;P.buzz=null;sendP();$('pGame').hidden=true;$('pJoin').hidden=false;renderPlay()};
+$('buzz').onclick=()=>{if(!host)return;P.buzz=host.r;sendP();try{navigator.vibrate?.(80)}catch(e){}renderPlay()};
+$('pSend').onclick=()=>{const y=Math.round(Number($('pYear').value));if(!host||!(y>=1900&&y<=2030)){$('pMsg').textContent='Scrivi un anno valido';return}P.year={r:host.r,y};sendP();try{navigator.vibrate?.(60)}catch(e){}renderPlay()};
+
+/* ================= SPOTIFY (solo conduttore) ================= */
+const SP_SCOPES='user-modify-playback-state user-read-playback-state playlist-read-private playlist-read-collaborative';
+const SP_REDIR=location.origin+'/';
+let spTok=store.get('sptok',null),introT=null;
+const spOn=()=>!!(spTok&&spTok.refresh);
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const trackId=u=>(String(u||'').match(/track\/([A-Za-z0-9]{22})/)||[])[1]||null;
+function spSay(t){$('spMsg').textContent=t||''}
+function spRender(){
+  $('spRedir').textContent=SP_REDIR;$('spCid').value=store.get('spcid','');
+  $('spOff').hidden=spOn();$('spOnBox').hidden=!spOn();
+  $('spSum').textContent=spOn()?'Spotify · collegato':'Spotify · non collegato';
+  $('spStat').textContent=spOn()?'Il brano parte da solo al «Via!» e si ferma quando qualcuno si prenota.':'Collega il tuo account Spotify (Premium) per far partire e fermare i brani dal gioco.';
+}
+async function spLogin(){
+  const cid=$('spCid').value.trim();if(!/^[0-9a-f]{32}$/i.test(cid)){$('spStat').textContent='Il Client ID è un codice di 32 caratteri: lo trovi nella pagina della tua app su developer.spotify.com.';return}
+  store.set('spcid',cid);
+  const ver=b64u(crypto.getRandomValues(new Uint8Array(48)));const st=b64u(crypto.getRandomValues(new Uint8Array(12)));
+  store.set('spver',{ver,st});
+  const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+  const q=new URLSearchParams({response_type:'code',client_id:cid,scope:SP_SCOPES,redirect_uri:SP_REDIR,code_challenge_method:'S256',code_challenge:ch,state:st});
+  save();location.href='https://accounts.spotify.com/authorize?'+q;
+}
+async function spToken(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:store.get('spcid',''),...body})});
+  if(!r.ok)throw new Error('token '+r.status);
+  const j=await r.json();spTok={access:j.access_token,refresh:j.refresh_token||spTok?.refresh,exp:Date.now()+(j.expires_in-60)*1000};store.set('sptok',spTok);
+}
+async function spFinish(){
+  const q=new URLSearchParams(location.search),v=store.get('spver',null);
+  history.replaceState(null,'',location.pathname+'#schermo');
+  if(q.get('error')||!v||q.get('state')!==v.st){alert0('Collegamento a Spotify annullato.');return}
+  try{await spToken({grant_type:'authorization_code',code:q.get('code'),redirect_uri:SP_REDIR,code_verifier:v.ver})}catch(e){alert0('Spotify non ha accettato il collegamento: controlla Client ID e Redirect URI.')}
+  store.set('spver',null);
+}
+function alert0(t){setTimeout(()=>{$('spStat').textContent=t;$('spSet').open=true},0)}
+async function sp(path,opt={}){
+  if(!spOn())return null;
+  if(!spTok.access||Date.now()>spTok.exp){try{await spToken({grant_type:'refresh_token',refresh_token:spTok.refresh})}catch(e){spTok=null;store.set('sptok',null);spRender();spSay('Spotify scollegato: ricollegalo.');return null}}
+  const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+spTok.access,'Content-Type':'application/json'}});
+  if(r.status===204)return {};
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const msg=j?.error?.message||('errore '+r.status);
+    if(r.status===404)spSay('Nessun dispositivo attivo: apri Spotify su questo computer e premi play una volta.');
+    else if(r.status===403)spSay('Spotify ha rifiutato il comando (serve un account Premium): '+msg);
+    else if(r.status===429)spSay('Troppe richieste a Spotify: aspetta qualche secondo.');
+    else spSay('Spotify: '+msg);return null}
+  return j||{};
+}
+async function spDevice(){const d=await sp('/me/player/devices');const L=d?.devices||[];const dev=L.find(x=>x.is_active)||L.find(x=>/computer/i.test(x.type))||L[0];
+  if(!dev){spSay('Apri Spotify su questo computer (app o open.spotify.com) e riprova.');return null}return dev.id}
+async function spPlay(fromStart){
+  clearTimeout(introT);const cur=list()[idx()],id=trackId(cur?.u);if(!id){spSay('Questo brano non ha un link Spotify.');return false}
+  const dev=await spDevice();if(!dev)return false;
+  const ok=await sp('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id],position_ms:0})});
+  if(ok){spSay(fromStart?'In riproduzione dall\'inizio':'In riproduzione');return true}return false;
+}
+async function spResume(){clearTimeout(introT);const ok=await sp('/me/player/play',{method:'PUT'});if(ok)spSay('In riproduzione')}
+async function spPause(){clearTimeout(introT);const ok=await sp('/me/player/pause',{method:'PUT'});if(ok)spSay('In pausa')}
+async function spImport(){
+  const pid=($('spPl').value.match(/playlist\/([A-Za-z0-9]+)/)||[])[1];if(!pid){$('spStat').textContent='Incolla il link di una playlist (Condividi → Copia link).';return}
+  $('spStat').textContent='Importo…';const out=[];
+  for(let off=0;off<500;off+=50){const j=await sp(`/playlists/${pid}/items?limit=50&offset=${off}`);
+    if(!j){$('spStat').textContent='Non riesco a leggere la playlist. Spotify permette di leggere solo le playlist create da te: se è di altri, copiala in una tua.';return}
+    for(const x of j.items||[]){const tr=x.item||x.track;if(!tr||tr.type!=='track'||!tr.id)continue;
+      const y=(tr.album?.release_date||'').slice(0,4);
+      const t=(tr.name||'').replace(/\|/g,'/')+' - '+(tr.artists||[]).map(a=>a.name).join(', ').replace(/\|/g,'/');
+      out.push(t+' | https://open.spotify.com/track/'+tr.id+(/^\d{4}$/.test(y)?' | '+y:''))}
+    if(!j.next)break}
+  if(!out.length){$('spStat').textContent='La playlist è vuota.';return}
+  if($('spMix').checked)for(let i=out.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[out[i],out[k]]=[out[k],out[i]]}
+  $('songs').value=out.join('\n');S.idxs[S.mode]=0;resetRound();setPh('wait');
+  $('spStat').textContent=`Importati ${out.length} brani in «${MI(S.mode).n}». L'anno indicato è quello dell'album su Spotify: per le raccolte può essere sbagliato.`;
+}
+$('spLogin').onclick=spLogin;
+$('spOut').onclick=()=>{spTok=null;store.set('sptok',null);spRender()};
+$('spImport').onclick=spImport;
+$('spPlayB').onclick=()=>spResume();
+$('spPauseB').onclick=()=>spPause();
+$('spRestart').onclick=()=>spPlay(true);
+/* automatismi legati al gioco */
+function spHookRender(){const m=MI(S.mode),cur=list()[idx()];$('hSpot').hidden=!(spOn()&&!m.audio);
+  if(spOn()&&S.ph==='wait'&&!m.audio)$('hSub').textContent=cur&&trackId(cur.u)?'Premi «Via!»: il brano parte da solo':'Questo brano non ha un link Spotify: fallo partire tu, poi premi «Via!»'}
+$('bOpen').addEventListener('click',async()=>{const m=MI(S.mode);if(!spOn()||m.audio)return;
+  if(await spPlay(false)&&m.id==='intro')introT=setTimeout(()=>{spPause();spSay('Intro finita: 5 secondi')},5000)});
+$('bKo').addEventListener('click',()=>{if(spOn()&&S.ph==='open'&&!MI(S.mode).audio&&MI(S.mode).id!=='intro')spResume()});
+$('bNext').addEventListener('click',()=>{if(spOn())spPause()});
+$('kYes').addEventListener('click',()=>{if(spOn()&&!MI(S.mode).audio)spPlay(true)});
+spRender();
+
+/* ================= avvio ================= */
+window.claude?.hot?.snapshot?.(()=>({S,mode:$('host').hidden?($('play').hidden?null:'play'):'host'}));
+const boot=d=>{const h=location.hash;const m=d?.mode||(h==='#schermo'?'host':h==='#telefono'?'play':null);if(d?.S)S=d.S;if(m==='host'){show('host');startHost()}else if(m==='play'){show('play');startPlay()}};
+if(new URLSearchParams(location.search).has('state')){spFinish().finally(()=>{spRender();show('host');startHost()})}
+else window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
