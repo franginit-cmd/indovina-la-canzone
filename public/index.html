@@ -43,7 +43,7 @@ input,textarea{width:100%;padding:12px;border-radius:10px;border:2px solid var(-
   </div>
   <div class="hero">
     <h1>Indovina la canzone</h1>
-    <p>Dieci giochi musicali a squadre: parte un brano, ci si prenota dal telefono e chi preme per primo risponde.</p>
+    <p>Nove giochi musicali a squadre: parte un brano, ci si prenota dal telefono e chi preme per primo risponde.</p>
     <div class="pick">
       <button id="goHost"><b>Schermo</b><span>Per il conduttore: tabellone, giochi, brani e punteggi. Da aprire sulla TV o sul computer.</span></button>
       <button id="goPlay"><b>Telefono</b><span>Per i giocatori: inserisci il codice partita e prenotati col pulsante.</span></button>
@@ -319,7 +319,6 @@ const DEF=[['Arancioni',0],['Azzurri',1],['Gialli',2],['Verdi',3]].map(([n,i])=>
 const MODES=[
  {id:'famose',n:'Canzoni famose',how:'Riconosci titolo e cantante.',ex:'Volare - Domenico Modugno\nBohemian Rhapsody - Queen\nVamos a la playa - Righeira\nBillie Jean - Michael Jackson\nAlbachiara - Vasco Rossi\nWannabe - Spice Girls'},
  {id:'cartoni',n:'Cartoni animati',sq:'sigla',how:'Indovina il cartone dalla sigla.',ex:'Pokémon\nDragon Ball\nHolly e Benji\nLupin III\nI Puffi\nHeidi'},
- {id:'contrario',n:'Canzone al contrario',how:'Il brano suona al contrario: indovina qual è.',audio:1,ex:''},
  {id:'intro',n:'Intro flash',how:'Fai sentire solo i primi 5 secondi, poi ferma la musica.',ex:'Smells Like Teen Spirit - Nirvana\nSeven Nation Army - The White Stripes\nSweet Child O\' Mine - Guns N\' Roses\nAnother One Bites the Dust - Queen\nSapore di sale - Gino Paoli\nThriller - Michael Jackson'},
  {id:'anno',n:'Indovina l\'anno',how:'Chi si prenota dice a voce l\'anno del brano: decidi tu se accettare anche un anno vicino.',yr:1,ex:'Volare - Domenico Modugno | 1958\nBohemian Rhapsody - Queen | 1975\nAlbachiara - Vasco Rossi | 1979\nBillie Jean - Michael Jackson | 1983\nWannabe - Spice Girls | 1996\nVamos a la playa - Righeira | 1983'},
  {id:'sigle',n:'Sigle TV e film',sq:'theme',how:'Indovina il film o la serie.',ex:'Friends\nStar Wars\nIl Padrino\nMission: Impossible\nGhostbusters\nTitanic'},
@@ -380,7 +379,7 @@ function rank(){return S.teams.map((t,k)=>({k,n:t.n,c:t.c,s:S.scores[k]||0})).so
 function ties(){const r=rank();if(!r.length)return[];const top=r[0].s,w=r.filter(x=>x.s===top).map(x=>x.k);return w.length>1?w:[]}
 function newCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 function fresh(){return{code:newCode(),teams:DEF.map(t=>({...t})),scores:[0,0,0,0],mode:'famose',lists:{},idxs:{},r:1,ph:'wait',q:[],lock:[],guess:{},ans:'',kar:null,stage:'lobby',jolly:{},manche:1,mStarted:false,sp:null,tie:[],champ:null}}
-function fix(){S.stage=S.stage||'lobby';S.jolly=S.jolly||{};S.manche=S.manche||1;S.tie=S.tie||[];S.guess=S.guess||{};if(S.stage==='spareggio'&&S.sp&&S.sp.ph!=='done')S.sp.ph='idle'}
+function fix(){if(!MODES.some(x=>x.id===S.mode))S.mode='famose';S.stage=S.stage||'lobby';S.jolly=S.jolly||{};S.manche=S.manche||1;S.tie=S.tie||[];S.guess=S.guess||{};if(S.stage==='spareggio'&&S.sp&&S.sp.ph!=='done')S.sp.ph='idle'}
 function parse(l){const f=l.split('|').map(x=>x.trim());const o={t:f[0]||'',u:'',y:null,h:''};
   for(const x of f.slice(1)){if(/^https:\/\/open\.spotify\.com\//.test(x))o.u=x;else if(/^\d{4}$/.test(x))o.y=+x;else if(x)o.h=x.replace(/^indizio:\s*/i,'')}return o}
 function list(){return $('songs').value.split('\n').map(l=>l.trim()).filter(Boolean).map(parse)}

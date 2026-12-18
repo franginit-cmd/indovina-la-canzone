@@ -2,7 +2,7 @@
 
 Gioco musicale a squadre da fare nella stessa stanza. Lo **schermo** (TV o computer) fa da tabellone per il conduttore. I **telefoni** dei giocatori servono solo per prenotarsi: chi preme per primo risponde a voce.
 
-- 10 giochi: canzoni famose, cartoni animati, canzone al contrario, intro flash, indovina l'anno, sigle TV e film, continua la canzone, indovina il cantante, anni 80 · 90 · 2000, titolo tradotto
+- 9 giochi: canzoni famose, cartoni animati, intro flash, indovina l'anno, sigle TV e film, continua la canzone, indovina il cantante, anni 80 · 90 · 2000, titolo tradotto
 - Prenotazioni in tempo reale. L'ordine è deciso dal server, quindi è uguale per tutti.
 - Squadre da 2 a 6 con nomi e colori, punteggi, squadra esclusa dopo una risposta sbagliata
 - Karaoke facoltativo dopo ogni brano
@@ -54,7 +54,6 @@ Serve un account **Spotify Premium**. Si collega solo il conduttore, i giocatori
 **Cosa sapere:**
 - Le regole di Spotify per gli sviluppatori vietano di creare giochi con le sue API. Usa questo collegamento solo in privato, con la tua app in *Development Mode*. Spotify può disattivare un'app che non rispetta le sue regole.
 - In Development Mode servono Premium e al massimo 5 utenti autorizzati. Basta il conduttore.
-- **Canzone al contrario** non usa Spotify: si caricano file MP3 propri, che restano sul computer.
 
 ## Come si gioca
 
@@ -76,7 +75,7 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 
 **Spareggio:** solo le squadre in parità hanno il pulsante attivo. Il conduttore preme «Pronti… VIA!»; dopo un tempo casuale il tabellone diventa **verde** e vince chi preme per primo. Chi preme prima del verde è eliminato; se sbagliano tutti si ripete.
 
-**Brani generati:** in ogni gioco (tranne «Canzone al contrario») il pulsante **Genera brani a caso** pesca dalla raccolta nel file `public/brani.js`, che puoi modificare. Con Spotify collegato non servono i link: al «Via!» il gioco cerca il brano da solo. Con **Trova i link Spotify** puoi cercarli tutti prima e controllarli.
+**Brani generati:** in ogni gioco il pulsante **Genera brani a caso** pesca dalla raccolta nel file `public/brani.js`, che puoi modificare. Con Spotify collegato non servono i link: al «Via!» il gioco cerca il brano da solo. Con **Trova i link Spotify** puoi cercarli tutti prima e controllarli.
 
 Formato della lista brani, una riga per brano:
 ```
