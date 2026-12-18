@@ -61,7 +61,7 @@ Serve un account **Spotify Premium**. Si collega solo il conduttore, i giocatori
 
 La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli in alto nello schermo del conduttore:
 
-1. **Collegamento**: il tabellone mostra il codice. I giocatori aprono il sito → **Telefono** → codice, nome e squadra. Il conduttore vede quanti telefoni ha ogni squadra.
+1. **Collegamento**: il tabellone mostra un **QR code** e il codice. Chi inquadra il QR col telefono entra con il codice già scritto. I giocatori aprono il sito → **Telefono** → codice, nome e squadra. Il conduttore vede quanti telefoni ha ogni squadra.
 2. **Regole**: il tabellone le mostra a tutti.
 3. **Giro di prova**: un brano solo (lo scegli tu), i punti non contano.
 4. **Partita**: scegli il gioco nella barra arancione. Prima del primo «Via!» di ogni gioco puoi assegnare i **jolly** che le squadre ti chiedono a voce («Dai il jolly» accanto al punteggio).

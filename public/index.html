@@ -126,7 +126,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
     <div class="board">
       <div class="stagebox" id="hStage">
         <div class="stagehead"><span class="big" id="stName"></span><span class="ctrls" id="stBtns"></span></div>
-        <div id="stLobby"><p style="margin:0;font-size:18px">I giocatori aprono <b id="stUrl"></b> sul telefono, scelgono <b>Telefono</b>, inseriscono il codice <b id="stCode"></b> e scelgono la squadra. Accanto vedi quanti telefoni ha ogni squadra.</p><p class="small" style="color:#b6a69a">Se proietti in sala, apri il tabellone con il pulsante giallo in alto.</p></div>
+        <div id="stLobby"><div id="stQr"></div><p style="margin:0;font-size:18px">I giocatori inquadrano il QR code oppure aprono <b id="stUrl"></b> sul telefono, scelgono <b>Telefono</b>, inseriscono il codice <b id="stCode"></b> e scelgono la squadra. Accanto vedi quanti telefoni ha ogni squadra.</p><p class="small" style="color:#b6a69a">Se proietti in sala, apri il tabellone con il pulsante giallo in alto.</p></div>
         <ol class="rules" id="stRules"></ol>
         <div id="stProva"><label for="prova" style="font-weight:600">Brano del giro di prova (scegline uno facile)</label><input id="prova" value="Jingle Bells - canzone tradizionale" spellcheck="false"><p class="small" style="color:#b6a69a;margin:6px 0 0">Formato come la lista: Titolo - Artista | link Spotify. I punti del giro di prova non contano.</p></div>
         <div id="stFine"><div class="rank" id="stRank"></div><p id="stTie" style="font-size:18px;margin:10px 0 0"></p></div>
@@ -259,6 +259,8 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
 #bScores i.used{background:rgba(0,0,0,.15);color:#1b1412}
 #bJoin{max-width:420px;margin:10vh auto;padding:16px;display:grid;gap:12px}
 #bJoin input{text-transform:uppercase;letter-spacing:.2em;font-size:28px;text-align:center;font-weight:700}
+#bQr{background:#fff;padding:12px;border-radius:18px;width:min(34vh,340px)}#bQr svg{display:block;width:100%;height:auto}
+#stQr{background:#fff;padding:8px;border-radius:12px;width:170px;float:right;margin:0 0 8px 12px}#stQr svg{display:block;width:100%;height:auto}
 #bFull{position:fixed;right:14px;top:96px;background:rgba(255,255,255,.12);color:#fbf1e4;min-height:36px;padding:6px 12px;font-size:14px}
 </style>
 <section id="board" hidden>
@@ -273,6 +275,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
   <div id="bMain" hidden>
     <div id="bHint" hidden></div>
     <ol id="bRules" hidden style="text-align:left;font-size:clamp(18px,2.2vw,32px);max-width:44ch;display:grid;gap:1vh;margin:0;padding-left:1.4em"></ol>
+    <div id="bQr" hidden></div>
     <span class="big" id="bBig">In attesa del conduttore…</span>
     <span id="bSub"></span>
     <div id="bQueue"></div>
@@ -310,6 +313,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
   </div>
 </section>
 
+<script src="qrcode.js"></script>
 <script src="brani.js"></script>
 <script>
 {
@@ -371,6 +375,8 @@ $('goBoard').onclick=()=>{show('board');startBoard()};
 /* ================= CONDUTTORE ================= */
 const RULES=['Collegatevi dal telefono e scegliete la vostra squadra.','Parte un brano: chi preme per primo PRENOTA risponde a voce al conduttore.','Risposta giusta: +1 punto. Risposta sbagliata: −1 punto, e la squadra è fuori per quel brano.','JOLLY: ogni squadra ne ha uno solo per tutta la partita. Ditelo al conduttore prima che inizi un gioco: in quel gioco ogni risposta giusta vale 2 punti (quelle sbagliate sempre −1).','Si comincia con un giro di prova che non conta.','Parità alla fine? Spareggio: vince chi preme per primo quando lo schermo diventa VERDE. Chi preme prima è eliminato.'];
 let S=null,spT=null;
+const joinUrl=c=>location.origin+'/?c='+encodeURIComponent(c)+'#telefono';
+function qrSvg(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag(6,2)}catch(e){return ''}}
 const STN={lobby:'Fase 1 · Collegamento',regole:'Fase 2 · Regole',prova:'Giro di prova',gioco:'Partita',fine:'Classifica finale',spareggio:'Spareggio'};
 function curSong(){return S&&S.stage==='prova'?parse($('prova').value.trim()||'Brano di prova'):list()[idx()]}
 function jl(t){return S.jolly[t]==null?0:S.jolly[t]===S.manche?1:2}
@@ -494,6 +500,7 @@ function renderStage(){
   $('stName').textContent=st==='gioco'?'Partita · '+MI(S.mode).n:STN[st]||'';
   for(const [id,on] of [['stLobby',st==='lobby'],['stRules',st==='regole'],['stProva',st==='prova'],['stFine',st==='fine'],['stSp',st==='spareggio']])$(id).hidden=!on;
   $('stUrl').textContent=location.host;$('stCode').textContent=S.code;
+  if(st==='lobby'&&$('stQr').dataset.c!==S.code){$('stQr').innerHTML=qrSvg(joinUrl(S.code));$('stQr').dataset.c=S.code}
   if(!$('stRules').children.length)$('stRules').innerHTML=RULES.map(r=>`<li>${esc(r)}</li>`).join('');
   const B=(a,t,cls)=>`<button data-st="${a}" class="${cls||''}">${t}</button>`;let btn='';
   if(st==='lobby')btn=B('regole','Mostra le regole →');
@@ -540,7 +547,8 @@ $('aRev').onclick=()=>playBuf('rev');$('aFwd').onclick=()=>playBuf('fwd');$('aSt
 let P={code:'',nick:'',team:null,buzz:null,year:null},host=null,gp=null;
 async function startPlay(){
   const sv=store.get('player',null);if(sv){P.nick=sv.nick||'';P.code=sv.code||''}
-  $('pCode').value=P.code;$('pNick').value=P.nick;
+  const qc=(new URLSearchParams(location.search).get('c')||'').toUpperCase();if(/^[A-Z0-9]{4}$/.test(qc))P.code=qc;
+  $('pCode').value=P.code;$('pNick').value=P.nick;if(qc&&!P.nick)setTimeout(()=>$('pNick').focus(),100);
   room=await roomP;if(!room)$('pHint').textContent='Questo dispositivo non riesce a collegarsi alla partita: serve aver fatto l\'accesso a Claude con un account a cui è stata condivisa la pagina.';
 }
 $('pIn').onclick=async()=>{
@@ -742,14 +750,15 @@ document.addEventListener('fullscreenchange',()=>{$('bFull').hidden=!!document.f
 $('bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 function startBoard(){const c=(new URLSearchParams(location.search).get('c')||store.get('bcode','')).toUpperCase();$('bCode').value=c;if(/^[A-Z0-9]{4}$/.test(c))boardJoin(c)}
 $('bIn').onclick=()=>{const c=$('bCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){$('bHintJoin').textContent='Il codice ha 4 caratteri: lo vedi sullo schermo del conduttore.';return}boardJoin(c)};
-async function boardJoin(c){store.set('bcode',c);
+let bCodeCur='';
+async function boardJoin(c){store.set('bcode',c);bCodeCur=c;
   try{const r=await roomP;if(gb)await gb.leave();gb=await r.join('g-'+c.toLowerCase())}catch(e){$('bHintJoin').textContent='Non riesco a collegarmi. Riprova.';return}
   $('bJoin').hidden=true;$('bTop').hidden=false;$('bMain').hidden=false;$('bCodeShow').textContent='Entra dal telefono · codice '+c;
   gb.onPeers(ch=>{const h=ch.peers.find(p=>p.presence?.h&&!p.isMe);renderBoard(h?h.presence.h:null)});
   gb.onConnection(on=>{if(!on)$('bSub').textContent='Ricollegamento…'});}
 function renderBoard(h){
   const main=$('bMain');main.style.background='';main.style.color='';
-  if(!h){$('bBig').textContent='In attesa del conduttore…';$('bSub').textContent='';$('bQueue').innerHTML='';$('bHint').hidden=true;$('bScores').hidden=true;return}
+  if(!h){$('bQr').hidden=true;$('bBig').textContent='In attesa del conduttore…';$('bSub').textContent='';$('bQueue').innerHTML='';$('bHint').hidden=true;$('bScores').hidden=true;return}
   const teams=Array.isArray(h.teams)?h.teams.slice(0,6):[],sc=Array.isArray(h.sc)?h.sc:[],lock=Array.isArray(h.lock)?h.lock:[];
   const stg=h.stage||'gioco',jlv=Array.isArray(h.jl)?h.jl:[];
   $('bMode').textContent=stg==='gioco'?String(h.mode||''):stg==='prova'?'Giro di prova · '+String(h.mode||''):({lobby:'Indovina la canzone',regole:'Le regole',fine:'Classifica finale',spareggio:'Spareggio'})[stg]||'';
@@ -758,8 +767,9 @@ function renderBoard(h){
   $('bRules').hidden=stg!=='regole';if(stg==='regole'&&!$('bRules').children.length)$('bRules').innerHTML=RULES.map(r=>`<li>${esc(r)}</li>`).join('');
   $('bScores').innerHTML=teams.map((t,k)=>`<div class="${lock.includes(k)?'out':''}" style="background:${col(t.c)}"><span>${esc(t.n)}${jlv[k]===1?'<i>JOLLY ×2</i>':jlv[k]===2?'<i class="used">jolly usato</i>':''}</span><b>${+sc[k]||0}</b></div>`).join('');
   $('bScores').hidden=!teams.length||stg==='lobby'||stg==='regole';
+  $('bQr').hidden=stg!=='lobby';if(stg==='lobby'&&$('bQr').dataset.c!==bCodeCur){$('bQr').innerHTML=qrSvg(joinUrl(bCodeCur));$('bQr').dataset.c=bCodeCur}
   if(stg!=='gioco'&&stg!=='prova'){let big='',sub='',qh='';
-    if(stg==='lobby'){const c=Array.isArray(h.cnt)?h.cnt:[];big=$('bCodeShow').textContent.replace(/.*codice /,'');sub='Sul telefono apri '+String(h.url||location.host)+' → Telefono → inserisci il codice';qh=teams.map((t,k)=>`<span style="background:${col(t.c)}">${esc(t.n)} · ${+c[k]||0}</span>`).join('')}
+    if(stg==='lobby'){const c=Array.isArray(h.cnt)?h.cnt:[];big=$('bCodeShow').textContent.replace(/.*codice /,'');sub='Inquadra il QR code col telefono, oppure apri '+String(h.url||location.host)+' → Telefono → codice';qh=teams.map((t,k)=>`<span style="background:${col(t.c)}">${esc(t.n)} · ${+c[k]||0}</span>`).join('')}
     else if(stg==='regole'){big='';sub=''}
     else if(stg==='fine'){const r=teams.map((t,k)=>({k,n:t.n,c:t.c,s:+sc[k]||0})).sort((a,b)=>b.s-a.s);const top=r[0]?.s,tie=r.filter(x=>x.s===top);
       big=h.champ!=null&&teams[h.champ]?'Vince '+teams[h.champ].n+'!':tie.length>1?'Parità!':'Vince '+(r[0]?.n||'')+'!';sub=h.champ==null&&tie.length>1?'Spareggio tra '+tie.map(x=>x.n).join(' e '):'Complimenti a tutti!';
