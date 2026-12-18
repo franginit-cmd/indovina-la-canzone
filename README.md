@@ -58,11 +58,23 @@ Serve un account **Spotify Premium**. Si collega solo il conduttore, i giocatori
 
 ## Come si gioca
 
-1. Il conduttore apre il sito → **Schermo**, sceglie il gioco nella barra arancione e controlla la lista dei brani.
-2. I giocatori aprono il sito sul telefono → **Telefono** → codice, nome, squadra.
-3. **Via!**: il brano parte (o lo fai partire tu) e i telefoni mostrano «VAI!».
-4. Chi preme per primo blocca la musica e risponde a voce. Il conduttore preme **Giusto** o **Sbagliato**. Con «Sbagliato» quella squadra è fuori per quel brano e risponde la successiva.
-5. **Mostra risposta**, karaoke se volete, poi **Brano successivo**.
+**Preparazione:** il conduttore apre il sito → **Schermo** sul portatile e, se c'è un proiettore, preme **Apri il tabellone ↗** e porta quella finestra sul proiettore (Windows + P → Estendi).
+
+La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli in alto nello schermo del conduttore:
+
+1. **Collegamento**: il tabellone mostra il codice. I giocatori aprono il sito → **Telefono** → codice, nome e squadra. Il conduttore vede quanti telefoni ha ogni squadra.
+2. **Regole**: il tabellone le mostra a tutti.
+3. **Giro di prova**: un brano solo (lo scegli tu), i punti non contano.
+4. **Partita**: scegli il gioco nella barra arancione. Prima del primo «Via!» di ogni gioco puoi assegnare i **jolly** che le squadre ti chiedono a voce («Dai il jolly» accanto al punteggio).
+5. **Fine partita**: classifica. Se le prime sono a pari punti, c'è lo **spareggio**.
+
+**Punti**
+- Risposta giusta **+1**, con il jolly attivo in quel gioco **+2**.
+- Risposta sbagliata **−1**, anche con il jolly, e la squadra è fuori per quel brano.
+- Ogni squadra ha **un solo jolly per tutta la partita**: vale per un intero gioco.
+- Con i pulsanti + e − accanto ai punteggi puoi correggere a mano.
+
+**Spareggio:** solo le squadre in parità hanno il pulsante attivo. Il conduttore preme «Pronti… VIA!»; dopo un tempo casuale il tabellone diventa **verde** e vince chi preme per primo. Chi preme prima del verde è eliminato; se sbagliano tutti si ripete.
 
 Formato della lista brani, una riga per brano:
 ```
