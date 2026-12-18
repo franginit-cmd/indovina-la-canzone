@@ -47,6 +47,7 @@ input,textarea{width:100%;padding:12px;border-radius:10px;border:2px solid var(-
     <div class="pick">
       <button id="goHost"><b>Schermo</b><span>Per il conduttore: tabellone, giochi, brani e punteggi. Da aprire sulla TV o sul computer.</span></button>
       <button id="goPlay"><b>Telefono</b><span>Per i giocatori: inserisci il codice partita e prenotati col pulsante.</span></button>
+      <button id="goBoard"><b>Tabellone</b><span>Solo da guardare: per il proiettore o la TV in sala. Niente risposte in anticipo.</span></button>
     </div>
   </div>
 </section>
@@ -107,7 +108,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
   <div class="bar">
     <h2>Indovina la canzone</h2>
     <div class="code"><span>Codice partita</span><b id="hCode">----</b></div>
-    <span class="conn" id="hConn">Collegamento…</span>
+    <span class="code"><button id="openBoard" style="background:var(--sun);color:#1b1412">Apri il tabellone ↗</button><span class="conn" id="hConn">Collegamento…</span></span>
   </div>
   <nav class="modes" id="hModes" aria-label="Tipo di gioco"></nav>
   <div class="stage">
@@ -213,6 +214,45 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
 #pMsg{font-family:"Bowlby One",sans-serif;font-size:24px;color:#1b1412;background:#fff6e6;padding:8px 18px;border-radius:14px}
 .pme{font-weight:700;color:#1b1412}
 </style>
+<style>
+#board{min-height:100vh;background:#14100e;color:#fbf1e4;display:grid;grid-template-rows:auto 1fr auto}
+#board .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 28px;background:#ff4b2b;color:#1b1412}
+#board .top .big{font-size:clamp(26px,3.4vw,48px)}
+#board .top span{font-size:clamp(16px,1.6vw,24px);font-weight:700}
+#bMain{display:grid;place-items:center;align-content:center;gap:2vh;padding:4vh 4vw;text-align:center;transition:background .25s}
+#bBig{font-size:clamp(48px,9vw,150px)}
+#bSub{font-size:clamp(20px,2.6vw,40px);max-width:30ch}
+#bHint{background:#ffc21a;color:#1b1412;border-radius:18px;padding:1vh 2vw;font-size:clamp(22px,3vw,48px);font-weight:700}
+#bQueue{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#bQueue span{padding:6px 14px;border-radius:99px;font-weight:700;color:#1b1412;font-size:clamp(14px,1.4vw,22px)}
+#bScores{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:16px 28px 24px}
+#bScores div{border-radius:18px;padding:12px 16px;color:#1b1412;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#bScores b{font-family:"Bowlby One",sans-serif;font-weight:400;font-size:clamp(34px,4vw,64px);line-height:1}
+#bScores span{font-weight:700;font-size:clamp(16px,1.6vw,26px)}
+#bScores .out{opacity:.4}
+#bJoin{max-width:420px;margin:10vh auto;padding:16px;display:grid;gap:12px}
+#bJoin input{text-transform:uppercase;letter-spacing:.2em;font-size:28px;text-align:center;font-weight:700}
+#bFull{position:fixed;right:14px;top:96px;background:rgba(255,255,255,.12);color:#fbf1e4;min-height:36px;padding:6px 12px;font-size:14px}
+</style>
+<section id="board" hidden>
+  <div id="bJoin">
+    <h2 style="color:#ffc21a">Tabellone</h2>
+    <label for="bCode">Codice partita</label>
+    <input id="bCode" maxlength="4" autocomplete="off">
+    <button id="bIn" style="background:#ff4b2b;color:#1b1412">Mostra il tabellone</button>
+    <p class="small" id="bHintJoin" style="color:#b6a69a"></p>
+  </div>
+  <div class="top" id="bTop" hidden><span class="big" id="bMode">Indovina la canzone</span><span id="bLeft"></span><span id="bCodeShow"></span></div>
+  <div id="bMain" hidden>
+    <div id="bHint" hidden></div>
+    <span class="big" id="bBig">In attesa del conduttore…</span>
+    <span id="bSub"></span>
+    <div id="bQueue"></div>
+  </div>
+  <div id="bScores" hidden></div>
+  <button id="bFull">Schermo intero</button>
+</section>
+
 <section id="play" hidden>
   <div class="pbar"><span>Partita <b id="pShow">----</b></span><span class="conn" id="pConn"></span></div>
   <div class="join" id="pJoin">
@@ -294,10 +334,11 @@ function makeRoom(){return{join:async name=>{
     leave:async()=>{closed=true;clearInterval(ping);try{ws.close()}catch(e){}}
   }}}}
 const roomP=Promise.resolve(makeRoom());
-function show(m){$('home').hidden=m!=null;$('host').hidden=m!=='host';$('play').hidden=m!=='play';
-  const h=m==='host'?'#schermo':m==='play'?'#telefono':'';if(location.hash!==h)history.replaceState(null,'',h||location.pathname)}
+function show(m){$('home').hidden=m!=null;$('host').hidden=m!=='host';$('play').hidden=m!=='play';$('board').hidden=m!=='board';
+  const h=m==='host'?'#schermo':m==='play'?'#telefono':m==='board'?'#tabellone':'';if(location.hash!==h)history.replaceState(null,'',h||location.pathname)}
 $('goHost').onclick=()=>{show('host');startHost()};
 $('goPlay').onclick=()=>{show('play');startPlay()};
+$('goBoard').onclick=()=>{show('board');startBoard()};
 
 /* ================= CONDUTTORE ================= */
 let S=null;
@@ -308,7 +349,8 @@ function parse(l){const f=l.split('|').map(x=>x.trim());const o={t:f[0]||'',u:''
 function list(){return $('songs').value.split('\n').map(l=>l.trim()).filter(Boolean).map(parse)}
 function idx(){const n=list().length;return Math.min(S.idxs[S.mode]||0,Math.max(0,n-1))}
 function pub(){if(!gr||!S)return;const m=MI(S.mode);
-  gr.presence({h:{teams:S.teams,ph:S.ph,r:S.r,mode:m.n,anno:m.anno?1:0,first:S.q[0]||null,lock:S.lock,ans:S.ph==='rev'?S.ans:null,kar:S.ph==='rev'&&S.kar===1?1:0}}).catch(()=>{})}
+  gr.presence({h:{teams:S.teams,ph:S.ph,r:S.r,mode:m.n,anno:m.anno?1:0,first:S.q[0]||null,lock:S.lock,ans:S.ph==='rev'?S.ans:null,kar:S.ph==='rev'&&S.kar===1?1:0,
+    sc:S.scores,i:idx(),n:list().length,hint:(list()[idx()]||{}).h||'',q:S.q.slice(0,8).map(x=>({nick:x.nick,team:x.team})),win:S.win||null,given:S.given||null}}).catch(()=>{})}
 function save(){S.lists[S.mode]=$('songs').value;store.set('host2',S)}
 
 async function startHost(){
@@ -546,9 +588,37 @@ $('bNext').addEventListener('click',()=>{if(spOn())spPause()});
 $('kYes').addEventListener('click',()=>{if(spOn()&&!MI(S.mode).audio)spPlay(true)});
 spRender();
 
+/* ================= TABELLONE ================= */
+let gb=null;
+$('openBoard').onclick=()=>{if(!S)return;const w=window.open(location.origin+'/?c='+encodeURIComponent(S.code)+'#tabellone','tabellone','popup=yes,width=1280,height=760');if(!w)location.hash='#tabellone'};
+document.addEventListener('fullscreenchange',()=>{$('bFull').hidden=!!document.fullscreenElement});
+$('bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+function startBoard(){const c=(new URLSearchParams(location.search).get('c')||store.get('bcode','')).toUpperCase();$('bCode').value=c;if(/^[A-Z0-9]{4}$/.test(c))boardJoin(c)}
+$('bIn').onclick=()=>{const c=$('bCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){$('bHintJoin').textContent='Il codice ha 4 caratteri: lo vedi sullo schermo del conduttore.';return}boardJoin(c)};
+async function boardJoin(c){store.set('bcode',c);
+  try{const r=await roomP;if(gb)await gb.leave();gb=await r.join('g-'+c.toLowerCase())}catch(e){$('bHintJoin').textContent='Non riesco a collegarmi. Riprova.';return}
+  $('bJoin').hidden=true;$('bTop').hidden=false;$('bMain').hidden=false;$('bCodeShow').textContent='Entra dal telefono · codice '+c;
+  gb.onPeers(ch=>{const h=ch.peers.find(p=>p.presence?.h&&!p.isMe);renderBoard(h?h.presence.h:null)});
+  gb.onConnection(on=>{if(!on)$('bSub').textContent='Ricollegamento…'});}
+function renderBoard(h){
+  const main=$('bMain');main.style.background='';main.style.color='';
+  if(!h){$('bBig').textContent='In attesa del conduttore…';$('bSub').textContent='';$('bQueue').innerHTML='';$('bHint').hidden=true;$('bScores').hidden=true;return}
+  const teams=Array.isArray(h.teams)?h.teams.slice(0,6):[],sc=Array.isArray(h.sc)?h.sc:[],lock=Array.isArray(h.lock)?h.lock:[];
+  $('bMode').textContent=String(h.mode||'');$('bLeft').textContent=h.n?`Brano ${(+h.i||0)+1} di ${h.n}`:'';
+  $('bHint').hidden=!h.hint;$('bHint').textContent=String(h.hint||'');
+  const f=h.first,q=Array.isArray(h.q)?h.q:[];let big='Pronti?',sub='Tra poco parte il brano';
+  if(h.ph==='open'){big='Prenotatevi!';sub=lock.length?'Fuori per questo brano: '+lock.map(t=>teams[t]?.n||'').join(', '):'Il primo che preme risponde'}
+  else if(h.ph==='buzz'&&f&&teams[f.team]){big=teams[f.team].n;sub=String(f.nick||'')+' risponde!';main.style.background=col(teams[f.team].c);main.style.color='#1b1412'}
+  else if(h.ph==='rev'){big=String(h.ans||'');const w=Array.isArray(h.win)?h.win:[];sub=h.kar?'Karaoke! Tutti a cantare 🎤':w.length?w.map(t=>'+'+(h.given?.[t]||'')+' '+(teams[t]?.n||'')).join(' · '):'Nessun punto'}
+  $('bBig').textContent=big;$('bSub').textContent=sub;
+  $('bQueue').innerHTML=h.ph==='buzz'?q.slice(1).map((x,k)=>`<span style="background:${col(teams[x.team]?.c)}">${k+2}. ${esc(x.nick)}</span>`).join(''):'';
+  $('bScores').hidden=!teams.length;
+  $('bScores').innerHTML=teams.map((t,k)=>`<div class="${lock.includes(k)?'out':''}" style="background:${col(t.c)}"><span>${esc(t.n)}</span><b>${+sc[k]||0}</b></div>`).join('');
+}
+
 /* ================= avvio ================= */
 window.claude?.hot?.snapshot?.(()=>({S,mode:$('host').hidden?($('play').hidden?null:'play'):'host'}));
-const boot=d=>{const h=location.hash;const m=d?.mode||(h==='#schermo'?'host':h==='#telefono'?'play':null);if(d?.S)S=d.S;if(m==='host'){show('host');startHost()}else if(m==='play'){show('play');startPlay()}};
+const boot=d=>{const h=location.hash;const m=d?.mode||(h==='#schermo'?'host':h==='#telefono'?'play':h==='#tabellone'?'board':null);if(d?.S)S=d.S;if(m==='host'){show('host');startHost()}else if(m==='play'){show('play');startPlay()}else if(m==='board'){show('board');startBoard()}};
 if(new URLSearchParams(location.search).has('state')){spFinish().finally(()=>{spRender();show('host');startHost()})}
 else window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
