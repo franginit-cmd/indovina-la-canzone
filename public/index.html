@@ -185,6 +185,8 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
         <label for="songs" id="songsLbl">Una riga per brano</label>
         <textarea id="songs" spellcheck="false"></textarea>
         <p class="small" id="songsHelp"></p>
+        <div class="ctrls" id="genRow" style="align-items:center"><label for="genN" style="margin:0">Quanti brani</label><input id="genN" type="number" min="3" max="40" value="10" style="width:90px"><button id="bGen">Genera brani a caso</button><button id="bFind" hidden>Trova i link Spotify</button></div>
+        <p class="small" id="genMsg"></p>
       </details>
       <details class="set" id="spSet">
         <summary id="spSum">Spotify</summary>
@@ -305,6 +307,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
   </div>
 </section>
 
+<script src="brani.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -312,11 +315,11 @@ const COLORS=['#ff8a3d','#4fb3ff','#ffd23f','#5ee08a','#ff7ac6','#b89cff'];
 const DEF=[['Arancioni',0],['Azzurri',1],['Gialli',2],['Verdi',3]].map(([n,i])=>({n,c:COLORS[i]}));
 const MODES=[
  {id:'famose',n:'Canzoni famose',how:'Riconosci titolo e cantante.',ex:'Volare - Domenico Modugno\nBohemian Rhapsody - Queen\nVamos a la playa - Righeira\nBillie Jean - Michael Jackson\nAlbachiara - Vasco Rossi\nWannabe - Spice Girls'},
- {id:'cartoni',n:'Cartoni animati',how:'Indovina il cartone dalla sigla.',ex:'Pokémon\nDragon Ball\nHolly e Benji\nLupin III\nI Puffi\nHeidi'},
+ {id:'cartoni',n:'Cartoni animati',sq:'sigla',how:'Indovina il cartone dalla sigla.',ex:'Pokémon\nDragon Ball\nHolly e Benji\nLupin III\nI Puffi\nHeidi'},
  {id:'contrario',n:'Canzone al contrario',how:'Il brano suona al contrario: indovina qual è.',audio:1,ex:''},
  {id:'intro',n:'Intro flash',how:'Fai sentire solo i primi 5 secondi, poi ferma la musica.',ex:'Smells Like Teen Spirit - Nirvana\nSeven Nation Army - The White Stripes\nSweet Child O\' Mine - Guns N\' Roses\nAnother One Bites the Dust - Queen\nSapore di sale - Gino Paoli\nThriller - Michael Jackson'},
  {id:'anno',n:'Indovina l\'anno',how:'Chi si prenota dice a voce l\'anno del brano: decidi tu se accettare anche un anno vicino.',yr:1,ex:'Volare - Domenico Modugno | 1958\nBohemian Rhapsody - Queen | 1975\nAlbachiara - Vasco Rossi | 1979\nBillie Jean - Michael Jackson | 1983\nWannabe - Spice Girls | 1996\nVamos a la playa - Righeira | 1983'},
- {id:'sigle',n:'Sigle TV e film',how:'Indovina il film o la serie.',ex:'Friends\nStar Wars\nIl Padrino\nMission: Impossible\nGhostbusters\nTitanic'},
+ {id:'sigle',n:'Sigle TV e film',sq:'theme',how:'Indovina il film o la serie.',ex:'Friends\nStar Wars\nIl Padrino\nMission: Impossible\nGhostbusters\nTitanic'},
  {id:'continua',n:'Continua la canzone',how:'Ferma la musica: la squadra prenotata deve cantare come continua.',ex:'Azzurro - Adriano Celentano\nIl cielo in una stanza - Mina\nLa canzone del sole - Lucio Battisti\nSarà perché ti amo - Ricchi e Poveri\nGloria - Umberto Tozzi\nL\'italiano - Toto Cutugno'},
  {id:'cantante',n:'Indovina il cantante',how:'Basta il nome di chi canta.',ex:'Bad Guy - Billie Eilish\nRolling in the Deep - Adele\nVita spericolata - Vasco Rossi\nShape of You - Ed Sheeran\nLa solitudine - Laura Pausini\nUptown Funk - Mark Ronson e Bruno Mars'},
  {id:'decenni',n:'Anni 80 · 90 · 2000',how:'Una manche per decennio: titolo e cantante.',ex:'Take On Me - a-ha | indizio: anni \'80\nLike a Virgin - Madonna | indizio: anni \'80\nWonderwall - Oasis | indizio: anni \'90\nBlue (Da Ba Dee) - Eiffel 65 | indizio: anni \'90\nCrazy in Love - Beyoncé | indizio: anni 2000\nHey Ya! - OutKast | indizio: anni 2000'},
@@ -437,6 +440,7 @@ function renderHost(){
   else if(S.ph==='rev'){$('hBig').textContent=S.win&&S.win.length?S.win.map(t=>'+'+(S.given?.[t]||0)+' '+S.teams[t].n).join(' · ')+(S.stage==='prova'?' (prova)':''):'Nessun punto';$('hSub').textContent='La risposta era:'}
   $('hAns').hidden=S.ph!=='rev';$('hAns').textContent=S.ans;
   spHookRender();
+  $('genRow').hidden=!!m.audio;$('bFind').hidden=!spOn();
   $('bOpen').disabled=S.ph!=='wait';
   $('bOk').hidden=$('bKo').hidden=!!m.anno;$('bCheck').hidden=!m.anno;
   $('bOk').disabled=$('bKo').disabled=S.ph!=='buzz';
@@ -641,10 +645,12 @@ async function sp(path,opt={}){
 async function spDevice(){const d=await sp('/me/player/devices');const L=d?.devices||[];const dev=L.find(x=>x.is_active)||L.find(x=>/computer/i.test(x.type))||L[0];
   if(!dev){spSay('Apri Spotify su questo computer (app o open.spotify.com) e riprova.');return null}return dev.id}
 async function spPlay(fromStart){
-  clearTimeout(introT);const cur=curSong(),id=trackId(cur?.u);if(!id){spSay('Questo brano non ha un link Spotify.');return false}
+  clearTimeout(introT);const cur=curSong();let id=trackId(cur?.u);
+  if(!id&&cur?.t){spSay('Cerco il brano su Spotify…');id=await spFind(cur.t)}
+  if(!id){spSay('Non trovo questo brano su Spotify: aggiungi il link nella lista.');return false}
   const dev=await spDevice();if(!dev)return false;
   const ok=await sp('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id],position_ms:0})});
-  if(ok){spSay(fromStart?'In riproduzione dall\'inizio':'In riproduzione');return true}return false;
+  if(ok){spSay((fromStart?'In riproduzione dall\'inizio':'In riproduzione')+(spLast[id]?' · '+spLast[id]:''));return true}return false;
 }
 async function spResume(){clearTimeout(introT);const ok=await sp('/me/player/play',{method:'PUT'});if(ok)spSay('In riproduzione')}
 async function spPause(){clearTimeout(introT);const ok=await sp('/me/player/pause',{method:'PUT'});if(ok)spSay('In pausa')}
@@ -663,6 +669,22 @@ async function spImport(){
   $('songs').value=out.join('\n');S.idxs[S.mode]=0;resetRound();setPh('wait');
   $('spStat').textContent=`Importati ${out.length} brani in «${MI(S.mode).n}». L'anno indicato è quello dell'album su Spotify: per le raccolte può essere sbagliato.`;
 }
+const spCache={},spLast={};
+async function spFind(t){const k=S.mode+'|'+t;if(spCache[k])return spCache[k];
+  const m=MI(S.mode);const q=(m.sq?t+' '+m.sq:t.replace(/ - /,' ')).slice(0,200);
+  const j=await sp('/search?type=track&limit=1&q='+encodeURIComponent(q));const tr=j?.tracks?.items?.[0];if(!tr)return null;
+  spCache[k]=tr.id;spLast[tr.id]='trovato: '+tr.name+' – '+(tr.artists||[]).map(a=>a.name).join(', ');return tr.id}
+$('bGen').onclick=()=>{const raw=(window.BANK||{})[S.mode];if(!raw){$('genMsg').textContent='Per questo gioco non c\'è una raccolta: servono i tuoi file audio.';return}
+  const L=raw.split('\n').map(x=>x.trim()).filter(Boolean);for(let i=L.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[L[i],L[k]]=[L[k],L[i]]}
+  const n=Math.max(3,Math.min(L.length,Math.round(Number($('genN').value)||10)));
+  $('songs').value=L.slice(0,n).join('\n');S.idxs[S.mode]=0;resetRound();setPh('wait');
+  $('genMsg').textContent=`Scelti ${n} brani a caso su ${L.length}.`+(spOn()?' Al «Via!» il gioco li cerca da solo su Spotify.':' Collega Spotify per farli partire da soli, oppure falli partire tu.')};
+$('bFind').onclick=async()=>{const lines=$('songs').value.split('\n');let found=0,miss=[];$('bFind').disabled=true;
+  for(let i=0;i<lines.length;i++){const l=lines[i].trim();if(!l||/open\.spotify\.com\/track\//.test(l))continue;
+    $('genMsg').textContent=`Cerco ${i+1} di ${lines.length}…`;const id=await spFind(parse(l).t);
+    if(id){lines[i]=l+' | https://open.spotify.com/track/'+id;found++}else miss.push(parse(l).t)}
+  $('songs').value=lines.join('\n');save();renderHost();$('bFind').disabled=false;
+  $('genMsg').textContent=`Link trovati: ${found}.`+(miss.length?' Non trovati: '+miss.join(', ')+'.':'')+' Controlla che siano le versioni giuste aprendo i link.'};
 $('spLogin').onclick=spLogin;
 $('spOut').onclick=()=>{spTok=null;store.set('sptok',null);spRender()};
 $('spImport').onclick=spImport;

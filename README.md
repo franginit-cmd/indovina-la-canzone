@@ -76,6 +76,8 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 
 **Spareggio:** solo le squadre in parità hanno il pulsante attivo. Il conduttore preme «Pronti… VIA!»; dopo un tempo casuale il tabellone diventa **verde** e vince chi preme per primo. Chi preme prima del verde è eliminato; se sbagliano tutti si ripete.
 
+**Brani generati:** in ogni gioco (tranne «Canzone al contrario») il pulsante **Genera brani a caso** pesca dalla raccolta nel file `public/brani.js`, che puoi modificare. Con Spotify collegato non servono i link: al «Via!» il gioco cerca il brano da solo. Con **Trova i link Spotify** puoi cercarli tutti prima e controllarli.
+
 Formato della lista brani, una riga per brano:
 ```
 Titolo - Artista | https://open.spotify.com/track/... | 1983 | indizio: testo da mostrare
