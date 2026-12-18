@@ -202,6 +202,9 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
           <input id="spPl" placeholder="https://open.spotify.com/playlist/…" autocomplete="off">
           <label><input type="checkbox" id="spMix" style="width:auto;margin-right:8px">Mescola i brani</label>
           <div class="ctrls"><button id="spImport">Importa nel gioco attuale</button><button id="spOut">Scollega</button></div>
+          <label><input type="checkbox" id="spIn" style="width:auto;margin-right:8px">Suona dentro il gioco, senza app Spotify (prova)</label>
+          <p class="small" id="spInStat"></p>
+          <button id="spAct" hidden>Attiva l'audio</button>
           <p class="small">Il computer deve avere Spotify aperto (app o web player): il gioco lo comanda da qui.</p>
         </div>
       </details>
@@ -391,6 +394,7 @@ function save(){S.lists[S.mode]=$('songs').value;store.set('host2',S)}
 async function startHost(){
   if(!S)S=window.claude?.hot?.data?.S||store.get('host2',null)||fresh();
   fix();
+  try{sdkRender();if(spOn())sdkStart()}catch(e){}
   $('hCode').textContent=S.code;loadList();renderHost();
   room=await roomP;
   if(!room){$('hConn').textContent='Collegamento non disponibile: i telefoni non possono collegarsi';return}
@@ -594,7 +598,7 @@ $('buzz').onclick=()=>{if(!host)return;P.buzz=host.r;sendP();try{navigator.vibra
 $('pSend').onclick=()=>{const y=Math.round(Number($('pYear').value));if(!host||!(y>=1900&&y<=2030)){$('pMsg').textContent='Scrivi un anno valido';return}P.year={r:host.r,y};sendP();try{navigator.vibrate?.(60)}catch(e){}renderPlay()};
 
 /* ================= SPOTIFY (solo conduttore) ================= */
-const SP_SCOPES='user-modify-playback-state user-read-playback-state playlist-read-private playlist-read-collaborative';
+const SP_SCOPES='user-modify-playback-state user-read-playback-state playlist-read-private playlist-read-collaborative streaming user-read-email user-read-private';
 const SP_REDIR=location.origin+'/';
 let spTok=store.get('sptok',null),introT=null;
 const spOn=()=>!!(spTok&&spTok.refresh);
@@ -619,7 +623,7 @@ async function spLogin(){
 async function spToken(body){
   const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:store.get('spcid',''),...body})});
   if(!r.ok)throw new Error('token '+r.status);
-  const j=await r.json();spTok={access:j.access_token,refresh:j.refresh_token||spTok?.refresh,exp:Date.now()+(j.expires_in-60)*1000};store.set('sptok',spTok);
+  const j=await r.json();spTok={access:j.access_token,refresh:j.refresh_token||spTok?.refresh,scope:j.scope||spTok?.scope||'',exp:Date.now()+(j.expires_in-60)*1000};store.set('sptok',spTok);
 }
 async function spFinish(){
   const q=new URLSearchParams(location.search),v=store.get('spver',null);
@@ -629,9 +633,12 @@ async function spFinish(){
   store.set('spver',null);
 }
 function alert0(t){setTimeout(()=>{$('spStat').textContent=t;$('spSet').open=true},0)}
-async function sp(path,opt={}){
+async function spAccess(){
   if(!spOn())return null;
   if(!spTok.access||Date.now()>spTok.exp){try{await spToken({grant_type:'refresh_token',refresh_token:spTok.refresh})}catch(e){spTok=null;store.set('sptok',null);spRender();spSay('Spotify scollegato: ricollegalo.');return null}}
+  return spTok.access}
+async function sp(path,opt={}){
+  if(!await spAccess())return null;
   const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+spTok.access,'Content-Type':'application/json'}});
   if(r.status===204)return {};
   let j=null;try{j=await r.json()}catch(e){}
@@ -642,7 +649,7 @@ async function sp(path,opt={}){
     else spSay('Spotify: '+msg);return null}
   return j||{};
 }
-async function spDevice(){const d=await sp('/me/player/devices');const L=d?.devices||[];const dev=L.find(x=>x.is_active)||L.find(x=>/computer/i.test(x.type))||L[0];
+async function spDevice(){if(sdk.dev)return sdk.dev;const d=await sp('/me/player/devices');const L=d?.devices||[];const dev=L.find(x=>x.is_active)||L.find(x=>/computer/i.test(x.type))||L[0];
   if(!dev){spSay('Apri Spotify su questo computer (app o open.spotify.com) e riprova.');return null}return dev.id}
 async function spPlay(fromStart){
   clearTimeout(introT);const cur=curSong();let id=trackId(cur?.u);
@@ -685,8 +692,36 @@ $('bFind').onclick=async()=>{const lines=$('songs').value.split('\n');let found=
     if(id){lines[i]=l+' | https://open.spotify.com/track/'+id;found++}else miss.push(parse(l).t)}
   $('songs').value=lines.join('\n');save();renderHost();$('bFind').disabled=false;
   $('genMsg').textContent=`Link trovati: ${found}.`+(miss.length?' Non trovati: '+miss.join(', ')+'.':'')+' Controlla che siano le versioni giuste aprendo i link.'};
+/* --- player dentro il gioco (Web Playback SDK) --- */
+const sdk={player:null,dev:null,state:'off',msg:'',to:null};
+const sdkWanted=()=>store.get('spin',true);
+function sdkRender(){$('spIn').checked=sdkWanted();
+  $('spInStat').textContent=!sdkWanted()?'Disattivato: la musica esce dall\'app Spotify aperta sul PC.':
+    {off:'',scope:'Per provarlo premi «Scollega» e poi «Collega Spotify» di nuovo: serve un permesso in più.',loading:'Avvio del player dentro il gioco…',
+     ready:'Attivo: la musica esce da questa pagina, non serve l\'app Spotify. Se non senti nulla premi «Attiva l\'audio».',fail:sdk.msg+' Uso l\'app Spotify sul PC, come prima.'}[sdk.state]||'';
+  $('spAct').hidden=sdk.state!=='ready'}
+function sdkFail(m){clearTimeout(sdk.to);sdk.state='fail';sdk.msg=m;try{sdk.player&&sdk.player.disconnect()}catch(e){}sdk.player=null;sdk.dev=null;sdkRender()}
+function sdkStart(){if(!spOn()||!sdkWanted()||sdk.state==='loading'||sdk.state==='ready')return;
+  if(!/streaming/.test(spTok.scope||'')){sdk.state='scope';sdkRender();return}
+  sdk.state='loading';sdkRender();
+  window.onSpotifyWebPlaybackSDKReady=sdkInit;
+  if(window.Spotify)sdkInit();else if(!document.getElementById('spSdk')){const sc=document.createElement('script');sc.id='spSdk';sc.src='https://sdk.scdn.co/spotify-player.js';sc.onerror=()=>sdkFail('Non riesco a scaricare il player di Spotify.');document.head.appendChild(sc)}
+  sdk.to=setTimeout(()=>{if(sdk.state==='loading')sdkFail('Spotify non ha avviato il player nel browser: probabilmente non lo permette per questa app.')},15000)}
+function sdkInit(){if(sdk.player)return;
+  const pl=new Spotify.Player({name:'Indovina la canzone',getOAuthToken:cb=>{spAccess().then(t=>{if(t)cb(t)})},volume:0.9});sdk.player=pl;
+  pl.addListener('ready',({device_id})=>{clearTimeout(sdk.to);sdk.dev=device_id;sdk.state='ready';sdkRender()});
+  pl.addListener('not_ready',()=>{sdk.dev=null;if(sdk.state==='ready'){sdk.state='loading';sdkRender()}});
+  pl.addListener('initialization_error',({message})=>sdkFail('Questo browser non supporta il player di Spotify ('+message+').'));
+  pl.addListener('authentication_error',({message})=>sdkFail('Spotify ha rifiutato il player ('+message+').'));
+  pl.addListener('account_error',({message})=>sdkFail('Il player richiede un account Premium ('+message+').'));
+  pl.addListener('autoplay_failed',()=>spSay('Il browser ha bloccato l\'audio: premi «Attiva l\'audio» nel pannello Spotify e riprova.'));
+  pl.connect().then(ok=>{if(!ok)sdkFail('Spotify non ha accettato il player nel browser.')}).catch(()=>sdkFail('Spotify non ha accettato il player nel browser.'))}
+const sdkAct=()=>{try{sdk.player&&sdk.player.activateElement()}catch(e){}};
+for(const id of ['bOpen','spPlayB','spRestart','kYes','spAct'])$(id).addEventListener('click',sdkAct);
+$('spAct').addEventListener('click',()=>spSay('Audio attivato.'));
+$('spIn').addEventListener('change',()=>{store.set('spin',$('spIn').checked);if($('spIn').checked){sdk.state='off';sdkStart()}else{sdkFail('');sdk.state='off'}sdkRender()});
 $('spLogin').onclick=spLogin;
-$('spOut').onclick=()=>{spTok=null;store.set('sptok',null);spRender()};
+$('spOut').onclick=()=>{sdkFail('');sdk.state='off';spTok=null;store.set('sptok',null);spRender();sdkRender()};
 $('spImport').onclick=spImport;
 $('spPlayB').onclick=()=>spResume();
 $('spPauseB').onclick=()=>spPause();
