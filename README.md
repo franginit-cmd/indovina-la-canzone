@@ -69,6 +69,7 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 6. **Fine partita**: classifica. Se le prime sono a pari punti, c'è lo **spareggio**.
 
 **Punti**
+- I punteggi li vede solo il conduttore. Sul tabellone ci sono solo i nomi delle squadre e chi ha il jolly attivo: è il conduttore a decidere quando mostrare i punteggi, con il pulsante sopra le squadre (anche a fine partita).
 - Risposta giusta **+1**, con il jolly attivo in quel gioco **+2**.
 - Risposta sbagliata **−1**, anche con il jolly, e la squadra è fuori per quel brano.
 - Ogni squadra ha **un solo jolly per tutta la partita**: vale per un intero gioco.

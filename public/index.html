@@ -175,6 +175,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
       </div>
     </div>
     <div class="side">
+      <button id="bShowSc" style="width:100%"></button>
       <div class="scores" id="hScores"></div>
       <details class="set" open>
         <summary id="sumSongs">Brani del gioco</summary>
@@ -397,8 +398,8 @@ function list(){return $('songs').value.split('\n').map(l=>l.trim()).filter(Bool
 function idx(){const n=list().length;return Math.min(S.idxs[S.mode]||0,Math.max(0,n-1))}
 function pub(){if(!gr||!S)return;const m=MI(S.mode);
   gr.presence({h:{teams:S.teams,ph:S.ph,r:S.r,mode:m.n,anno:m.anno?1:0,first:S.q[0]||null,lock:S.lock,ans:S.ph==='rev'?S.ans:null,kar:S.ph==='rev'&&S.kar===1?1:0,
-    sc:S.scores,i:idx(),n:list().length,hint:(curSong()||{}).h||'',q:S.q.slice(0,8).map(x=>({nick:x.nick,team:x.team})),win:S.win||null,given:S.given||null,
-    stage:S.stage,cnt:cnt(),jl:S.teams.map((t,k)=>jl(k)),tie:S.tie,sp:S.sp?{ph:S.sp.ph,fs:S.sp.fs,win:S.sp.win}:null,champ:S.champ,url:location.host}}).catch(()=>{})}
+    sc:S.showSc?S.scores:null,show:S.showSc?1:0,i:idx(),n:list().length,hint:(curSong()||{}).h||'',q:S.q.slice(0,8).map(x=>({nick:x.nick,team:x.team})),win:S.win||null,given:S.given||null,
+    stage:S.stage,cnt:cnt(),jl:S.teams.map((t,k)=>jl(k)),tie:S.stage==='spareggio'||S.showSc?S.tie:[],sp:S.sp?{ph:S.sp.ph,fs:S.sp.fs,win:S.sp.win}:null,champ:S.champ,url:location.host}}).catch(()=>{})}
 function save(){S.lists[S.mode]=$('songs').value;store.set('host2',S)}
 
 async function startHost(){
@@ -457,6 +458,7 @@ function renderHost(){
   else if(S.ph==='rev'){$('hBig').textContent=S.win&&S.win.length?S.win.map(t=>'+'+(S.given?.[t]||0)+' '+S.teams[t].n).join(' · ')+(S.stage==='prova'?' (prova)':''):'Nessun punto';$('hSub').textContent='La risposta era:'}
   $('hAns').hidden=S.ph!=='rev';$('hAns').textContent=S.ans;
   spHookRender();
+  $('bShowSc').textContent=S.showSc?'Punteggi VISIBILI sul tabellone · premi per nasconderli':'Punteggi nascosti al pubblico · premi per mostrarli sul tabellone';$('bShowSc').style.background=S.showSc?'var(--sun)':'';$('bShowSc').style.color=S.showSc?'#1b1412':'';
   $('genRow').hidden=!!m.audio;$('bFind').hidden=!spOn();
   $('bOpen').disabled=S.ph!=='wait';
   $('bOk').hidden=$('bKo').hidden=!!m.anno;$('bCheck').hidden=!m.anno;
@@ -490,9 +492,10 @@ $('bNext').onclick=()=>{if(S.stage==='gioco'){const n=list().length;S.idxs[S.mod
 $('kYes').onclick=()=>{S.kar=1;renderHost();pub();save()};
 $('kNo').onclick=()=>$('bNext').click();
 $('kEnd').onclick=()=>$('bNext').click();
-function newMatch(){clearTimeout(spT);S.scores=S.teams.map(()=>0);S.idxs={};S.jolly={};S.manche=1;S.mStarted=false;S.sp=null;S.tie=[];S.champ=null;S.stage='lobby';resetRound();setPh('wait')}
+function newMatch(){clearTimeout(spT);S.showSc=false;S.scores=S.teams.map(()=>0);S.idxs={};S.jolly={};S.manche=1;S.mStarted=false;S.sp=null;S.tie=[];S.champ=null;S.stage='lobby';resetRound();setPh('wait')}
 let resetArm=0;$('bReset').onclick=()=>{if(!resetArm){resetArm=1;$('bReset').textContent='Sicuro? Premi di nuovo';setTimeout(()=>{resetArm=0;$('bReset').textContent='Nuova partita (azzera punti e jolly)'},4000);return}resetArm=0;$('bReset').textContent='Nuova partita (azzera punti e jolly)';newMatch()};
 $('hScores').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const k=+b.dataset.a;S.scores[k]=(S.scores[k]||0)+ +b.dataset.d;renderHost();pub();save()};
+$('bShowSc').onclick=()=>{S.showSc=!S.showSc;renderHost();pub();save()};
 $('hScores').addEventListener('click',e=>{const b=e.target.closest('button[data-j]');if(!b||b.disabled)return;const k=+b.dataset.j;if(jl(k)===1)delete S.jolly[k];else if(jl(k)===0)S.jolly[k]=S.manche;renderHost();pub();save()});
 $('tEdit').addEventListener('change',e=>{const m=e.target.id.match(/^t([cn])(\d)$/);if(!m)return;const t=S.teams[+m[2]];if(m[1]==='c')t.c=e.target.value;else t.n=e.target.value.trim()||t.n;renderHost();pub();save()});
 $('tEdit').addEventListener('click',e=>{if(e.target.id==='tAdd'&&S.teams.length<6){S.teams.push({n:'Squadra '+(S.teams.length+1),c:COLORS[S.teams.length]});S.scores.push(0)}
@@ -778,17 +781,18 @@ function renderBoard(h){
   if(!h){$('bQr').hidden=true;$('bBig').textContent='In attesa del conduttore…';$('bSub').textContent='';$('bQueue').innerHTML='';$('bHint').hidden=true;$('bScores').hidden=true;return}
   const teams=Array.isArray(h.teams)?h.teams.slice(0,6):[],sc=Array.isArray(h.sc)?h.sc:[],lock=Array.isArray(h.lock)?h.lock:[];
   const stg=h.stage||'gioco',jlv=Array.isArray(h.jl)?h.jl:[];
-  $('bMode').textContent=stg==='gioco'?String(h.mode||''):stg==='prova'?'Giro di prova · '+String(h.mode||''):({lobby:'Indovina la canzone',nomi:'Nomi delle squadre',regole:'Le regole',fine:'Classifica finale',spareggio:'Spareggio'})[stg]||'';
+  $('bMode').textContent=stg==='gioco'?String(h.mode||''):stg==='prova'?'Giro di prova · '+String(h.mode||''):({lobby:'Indovina la canzone',nomi:'Nomi delle squadre',regole:'Le regole',fine:h.show?'Classifica finale':'Fine partita',spareggio:'Spareggio'})[stg]||'';
   $('bLeft').textContent=stg==='gioco'&&h.n?`Brano ${(+h.i||0)+1} di ${h.n}`:stg==='prova'?'Non conta per i punti':'';
   $('bHint').hidden=!(h.hint&&(stg==='gioco'||stg==='prova'));$('bHint').textContent=String(h.hint||'');
   $('bRules').hidden=stg!=='regole';if(stg==='regole'&&!$('bRules').children.length)$('bRules').innerHTML=RULES.map(r=>`<li>${esc(r)}</li>`).join('');
-  $('bScores').innerHTML=teams.map((t,k)=>`<div class="${lock.includes(k)?'out':''}" style="background:${col(t.c)}"><span>${esc(t.n)}${jlv[k]===1?'<i>JOLLY ×2</i>':jlv[k]===2?'<i class="used">jolly usato</i>':''}</span><b>${+sc[k]||0}</b></div>`).join('');
+  $('bScores').innerHTML=teams.map((t,k)=>`<div class="${lock.includes(k)?'out':''}" style="background:${col(t.c)}"><span>${esc(t.n)}${jlv[k]===1?'<i>JOLLY ×2</i>':jlv[k]===2?'<i class="used">jolly usato</i>':''}</span>${h.show?`<b>${+sc[k]||0}</b>`:''}</div>`).join('');
   $('bScores').hidden=!teams.length||stg==='lobby'||stg==='regole'||stg==='nomi';
   $('bQr').hidden=stg!=='lobby';if(stg==='lobby'&&$('bQr').dataset.c!==bCodeCur){$('bQr').innerHTML=qrSvg(joinUrl(bCodeCur));$('bQr').dataset.c=bCodeCur}
   if(stg!=='gioco'&&stg!=='prova'){let big='',sub='',qh='';
     if(stg==='lobby'){const c=Array.isArray(h.cnt)?h.cnt:[];big=$('bCodeShow').textContent.replace(/.*codice /,'');sub='Inquadra il QR code col telefono, oppure apri '+String(h.url||location.host)+' → Telefono → codice';qh=teams.map((t,k)=>`<span style="background:${col(t.c)}">${esc(t.n)} · ${+c[k]||0}</span>`).join('')}
     else if(stg==='nomi'){const c=Array.isArray(h.cnt)?h.cnt:[];big='Che nome date alla squadra?';sub='Scrivetelo dal telefono e premete «Salva il nome»';qh=teams.map((t,k)=>`<span style="background:${col(t.c)};font-size:clamp(18px,2.4vw,36px);padding:10px 22px">${esc(t.n)} · ${+c[k]||0}</span>`).join('')}
     else if(stg==='regole'){big='';sub=''}
+    else if(stg==='fine'&&!h.show){big='Fine partita!';sub='Tra poco il conduttore svela la classifica…';qh=teams.map(t=>`<span style="background:${col(t.c)}">${esc(t.n)}</span>`).join('')}
     else if(stg==='fine'){const r=teams.map((t,k)=>({k,n:t.n,c:t.c,s:+sc[k]||0})).sort((a,b)=>b.s-a.s);const top=r[0]?.s,tie=r.filter(x=>x.s===top);
       big=h.champ!=null&&teams[h.champ]?'Vince '+teams[h.champ].n+'!':tie.length>1?'Parità!':'Vince '+(r[0]?.n||'')+'!';sub=h.champ==null&&tie.length>1?'Spareggio tra '+tie.map(x=>x.n).join(' e '):'Complimenti a tutti!';
       qh=r.map((x,i)=>`<span style="background:${col(x.c)}">${i+1}. ${esc(x.n)} · ${x.s}</span>`).join('');if(h.champ!=null&&teams[h.champ]){main.style.background=col(teams[h.champ].c);main.style.color='#1b1412'}}
