@@ -127,6 +127,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
       <div class="stagebox" id="hStage">
         <div class="stagehead"><span class="big" id="stName"></span><span class="ctrls" id="stBtns"></span></div>
         <div id="stLobby"><div id="stQr"></div><p style="margin:0;font-size:18px">I giocatori inquadrano il QR code oppure aprono <b id="stUrl"></b> sul telefono, scelgono <b>Telefono</b>, inseriscono il codice <b id="stCode"></b> e scelgono la squadra. Accanto vedi quanti telefoni ha ogni squadra.</p><p class="small" style="color:#b6a69a">Se proietti in sala, apri il tabellone con il pulsante giallo in alto.</p></div>
+        <div id="stNomi"><p style="margin:0;font-size:18px">Sui telefoni compare la domanda «Volete cambiare il nome della squadra?». Il nome salvato da un giocatore cambia subito per tutti; puoi correggerlo anche tu in «Squadre e punti».</p></div>
         <ol class="rules" id="stRules"></ol>
         <div id="stProva"><label for="prova" style="font-weight:600">Brano del giro di prova (scegline uno facile)</label><input id="prova" value="Jingle Bells - canzone tradizionale" spellcheck="false"><p class="small" style="color:#b6a69a;margin:6px 0 0">Formato come la lista: Titolo - Artista | link Spotify. I punti del giro di prova non contano.</p></div>
         <div id="stFine"><div class="rank" id="stRank"></div><p id="stTie" style="font-size:18px;margin:10px 0 0"></p></div>
@@ -309,7 +310,11 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
       <button id="pSend">Invia l'anno</button>
     </div>
     <span id="pMsg">Aspetta il via</span>
-    <button id="pChange" style="background:rgba(0,0,0,.25);color:#1b1412">Cambia squadra</button>
+    <div class="year" id="pNameBox" hidden>
+      <label for="pTn" class="pme">Volete cambiare il nome della squadra?</label>
+      <input id="pTn" maxlength="18" autocomplete="off" style="font-size:22px;text-align:center;font-weight:700">
+      <button id="pTnSave" style="background:#1b1412;color:var(--sun);min-height:56px;font-size:18px">Salva il nome</button>
+    </div>
   </div>
 </section>
 
@@ -374,10 +379,10 @@ $('goBoard').onclick=()=>{show('board');startBoard()};
 
 /* ================= CONDUTTORE ================= */
 const RULES=['Collegatevi dal telefono e scegliete la vostra squadra.','Parte un brano: chi preme per primo PRENOTA risponde a voce al conduttore.','Risposta giusta: +1 punto. Risposta sbagliata: −1 punto, e la squadra è fuori per quel brano.','JOLLY: ogni squadra ne ha uno solo per tutta la partita. Ditelo al conduttore prima che inizi un gioco: in quel gioco ogni risposta giusta vale 2 punti (quelle sbagliate sempre −1).','Si comincia con un giro di prova che non conta.','Parità alla fine? Spareggio: vince chi preme per primo quando lo schermo diventa VERDE. Chi preme prima è eliminato.'];
-let S=null,spT=null;
+let S=null,spT=null;const tnSeen={};
 const joinUrl=c=>location.origin+'/?c='+encodeURIComponent(c)+'#telefono';
 function qrSvg(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag(6,2)}catch(e){return ''}}
-const STN={lobby:'Fase 1 · Collegamento',regole:'Fase 2 · Regole',prova:'Giro di prova',gioco:'Partita',fine:'Classifica finale',spareggio:'Spareggio'};
+const STN={lobby:'Fase 1 · Collegamento',nomi:'Fase 2 · Nomi delle squadre',regole:'Fase 3 · Regole',prova:'Giro di prova',gioco:'Partita',fine:'Classifica finale',spareggio:'Spareggio'};
 function curSong(){return S&&S.stage==='prova'?parse($('prova').value.trim()||'Brano di prova'):list()[idx()]}
 function jl(t){return S.jolly[t]==null?0:S.jolly[t]===S.manche?1:2}
 function cnt(){const c=S.teams.map(()=>0);if(gr)for(const p of gr.peers()){const t=Number(p.presence?.p?.team);if(t>=0&&t<c.length)c[t]++}return c}
@@ -418,6 +423,9 @@ function onHostPeers(ch){
   if(S.stage==='spareggio'){if(S.sp)for(const p of cand){const t=Number(p.presence.p.team);if(p.presence.p.buzz!==S.r||!S.tie.includes(t)||S.sp.fs.includes(t))continue;
       if(S.sp.ph==='ready'){S.sp.fs.push(t);added=true;if(S.tie.every(x=>S.sp.fs.includes(x))){clearTimeout(spT);S.sp.ph='void'}}
       else if(S.sp.ph==='go'&&S.sp.win==null){S.sp.win=t;S.sp.ph='done';ding();added=true}}
+    renderHost();pub();if(added)save();return}
+  if(S.stage==='nomi'){for(const p of cand){const pr=p.presence.p,t=Number(pr.team),tn=typeof pr.tn==='string'?pr.tn.replace(/\s+/g,' ').trim().slice(0,18):'';
+      if(!(t>=0&&t<S.teams.length)||!tn||tnSeen[p.peer]===tn)continue;tnSeen[p.peer]=tn;if(S.teams[t].n!==tn){S.teams[t].n=tn;added=true}}
     renderHost();pub();if(added)save();return}
   if(S.stage!=='prova'&&S.stage!=='gioco'){renderHost();pub();return}
   for(const p of cand){const pr=p.presence.p,t=Number(pr.team);
@@ -498,13 +506,14 @@ function renderStage(){
   const st=S.stage,game=st==='prova'||st==='gioco';
   $('hGame').hidden=!game;
   $('stName').textContent=st==='gioco'?'Partita · '+MI(S.mode).n:STN[st]||'';
-  for(const [id,on] of [['stLobby',st==='lobby'],['stRules',st==='regole'],['stProva',st==='prova'],['stFine',st==='fine'],['stSp',st==='spareggio']])$(id).hidden=!on;
+  for(const [id,on] of [['stLobby',st==='lobby'],['stNomi',st==='nomi'],['stRules',st==='regole'],['stProva',st==='prova'],['stFine',st==='fine'],['stSp',st==='spareggio']])$(id).hidden=!on;
   $('stUrl').textContent=location.host;$('stCode').textContent=S.code;
   if(st==='lobby'&&$('stQr').dataset.c!==S.code){$('stQr').innerHTML=qrSvg(joinUrl(S.code));$('stQr').dataset.c=S.code}
   if(!$('stRules').children.length)$('stRules').innerHTML=RULES.map(r=>`<li>${esc(r)}</li>`).join('');
   const B=(a,t,cls)=>`<button data-st="${a}" class="${cls||''}">${t}</button>`;let btn='';
-  if(st==='lobby')btn=B('regole','Mostra le regole →');
-  else if(st==='regole')btn=B('lobby','← Collegamento','no')+B('prova','Giro di prova →');
+  if(st==='lobby')btn=B('nomi','Nomi delle squadre →');
+  else if(st==='nomi')btn=B('lobby','← Collegamento','no')+B('regole','Mostra le regole →');
+  else if(st==='regole')btn=B('nomi','← Nomi','no')+B('prova','Giro di prova →');
   else if(st==='prova')btn=B('gioco','Inizia la partita →');
   else if(st==='gioco')btn=B('fine',endArm?'Sicuro? Premi di nuovo':'Fine partita →','no');
   else if(st==='fine'){const t=ties();btn=B('gioco','← Torna alla partita','no')+(t.length&&S.champ==null?B('spareggio','Spareggio →'):B('nuova','Nuova partita','no'))}
@@ -556,6 +565,7 @@ $('pIn').onclick=async()=>{
   if(code.length!==4){$('pHint').textContent='Il codice ha 4 caratteri.';return}
   if(!nick){$('pHint').textContent='Scrivi il tuo nome.';return}
   P.code=code;P.nick=nick;store.set('player',{nick,code});
+  const pt=store.get('pteam',null);P.team=pt&&pt.code===code&&Number.isInteger(pt.team)?pt.team:null;
   room=room||await roomP;if(!room){$('pHint').textContent='Collegamento non disponibile su questo dispositivo.';return}
   $('pHint').textContent='Cerco la partita…';$('pIn').disabled=true;
   try{if(gp)await gp.leave();gp=await room.join('g-'+code.toLowerCase())}catch(e){$('pHint').textContent='Non riesco a entrare. Riprova.';$('pIn').disabled=false;return}
@@ -564,21 +574,26 @@ $('pIn').onclick=async()=>{
   gp.onPeers(ch=>{const h=ch.peers.find(p=>p.presence?.h&&!p.isMe);host=h?h.presence.h:null;renderPlay()});sendP();
   setTimeout(()=>{if(!host)$('pHint').textContent='Partita non trovata: controlla il codice sullo schermo.';$('pIn').disabled=false},5000);
 };
-function sendP(){gp?.presence({p:{nick:P.nick,team:P.team,buzz:P.buzz,year:P.year}}).catch(()=>{})}
+function sendP(){gp?.presence({p:{nick:P.nick,team:P.team,buzz:P.buzz,year:P.year,tn:P.tn||null}}).catch(()=>{})}
 function renderPlay(){
   if(!host){if(P.team!=null){$('pMsg').textContent='Schermo non trovato';$('buzz').disabled=true}return}
   const teams=Array.isArray(host.teams)?host.teams.slice(0,6):[];
   if(P.team==null||P.team>=teams.length){
     P.team=null;$('pGame').hidden=true;$('pJoin').hidden=false;$('pTeams').hidden=false;$('pHint').textContent='';
-    $('pTpick').innerHTML=teams.map((t,i)=>`<button data-t="${i}" style="background:${col(t.c)}">${esc(t.n)}</button>`).join('');
+    $('pTpick').innerHTML=teams.map((t,i)=>`<button data-t="${i}" style="background:${col(t.c)}">${P.pend===i?'Confermi? Tocca ancora':esc(t.n)}</button>`).join('');
+    $('pHint').textContent=P.pend!=null?'Attenzione: dopo la conferma non potrai più cambiare squadra.':'';
     $('play').style.removeProperty('--tc');return}
   const t=teams[P.team];$('pJoin').hidden=true;$('pGame').hidden=false;
   $('play').style.setProperty('--tc',col(t.c));
   const stg=host.stage||'gioco',jlv=Array.isArray(host.jl)?host.jl[P.team]:0;
-  $('pModeName').textContent=stg==='prova'?'Giro di prova':stg==='gioco'?String(host.mode||''):({lobby:'Benvenuti!',regole:'Regole',fine:'Fine partita',spareggio:'Spareggio'})[stg]||'';
+  $('pModeName').textContent=stg==='prova'?'Giro di prova':stg==='gioco'?String(host.mode||''):({lobby:'Benvenuti!',nomi:'Nome della squadra',regole:'Regole',fine:'Fine partita',spareggio:'Spareggio'})[stg]||'';
   $('pMe').textContent=P.nick+' · '+t.n+(stg==='gioco'&&jlv===1?' · JOLLY ×2':'');
   $('buzz').style.background='';
+  if(stg!=='nomi')$('pNameBox').hidden=true;
   if(stg!=='prova'&&stg!=='gioco'){$('buzz').hidden=false;$('pYearBox').hidden=true;let msg='Sei dentro! Guarda lo schermo',can=false;
+    $('pNameBox').hidden=stg!=='nomi';
+    if(stg==='nomi'){$('buzz').hidden=true;if(document.activeElement!==$('pTn')&&$('pTn').dataset.t!==t.n){$('pTn').value=t.n;$('pTn').dataset.t=t.n}
+      msg=P.tn&&P.tn===t.n?'Nome salvato: '+t.n:'Scrivete il nome e salvate, oppure lasciate quello che c\'è'}
     if(stg==='regole')msg='Ascolta le regole';
     else if(stg==='fine')msg='Partita finita!';
     else if(stg==='spareggio'){const tie=Array.isArray(host.tie)?host.tie:[],sp=host.sp||{};const fs=Array.isArray(sp.fs)?sp.fs:[];
@@ -599,8 +614,10 @@ function renderPlay(){
   else if(host.ph==='rev')msg=host.kar?'Karaoke! Canta 🎤':host.ans?'Era: '+host.ans:'Fine del brano';
   $('pMsg').textContent=msg;$('buzz').disabled=!can;
 }
-$('pTpick').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;P.team=+b.dataset.t;P.buzz=null;P.year=null;sendP();renderPlay()};
-$('pChange').onclick=()=>{P.team=null;P.buzz=null;sendP();$('pGame').hidden=true;$('pJoin').hidden=false;renderPlay()};
+$('pTpick').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.dataset.t;
+  if(P.pend!==i){P.pend=i;renderPlay();return}
+  P.pend=null;P.team=i;P.buzz=null;P.year=null;store.set('pteam',{code:P.code,team:i});sendP();renderPlay()};
+$('pTnSave').onclick=()=>{const v=$('pTn').value.replace(/\s+/g,' ').trim().slice(0,18);if(!v){$('pMsg').textContent='Scrivi un nome';return}P.tn=v;sendP();$('pMsg').textContent='Nome salvato: '+v;$('pTn').blur()};
 $('buzz').onclick=()=>{if(!host)return;P.buzz=host.r;sendP();try{navigator.vibrate?.(80)}catch(e){}renderPlay()};
 $('pSend').onclick=()=>{const y=Math.round(Number($('pYear').value));if(!host||!(y>=1900&&y<=2030)){$('pMsg').textContent='Scrivi un anno valido';return}P.year={r:host.r,y};sendP();try{navigator.vibrate?.(60)}catch(e){}renderPlay()};
 
@@ -761,15 +778,16 @@ function renderBoard(h){
   if(!h){$('bQr').hidden=true;$('bBig').textContent='In attesa del conduttore…';$('bSub').textContent='';$('bQueue').innerHTML='';$('bHint').hidden=true;$('bScores').hidden=true;return}
   const teams=Array.isArray(h.teams)?h.teams.slice(0,6):[],sc=Array.isArray(h.sc)?h.sc:[],lock=Array.isArray(h.lock)?h.lock:[];
   const stg=h.stage||'gioco',jlv=Array.isArray(h.jl)?h.jl:[];
-  $('bMode').textContent=stg==='gioco'?String(h.mode||''):stg==='prova'?'Giro di prova · '+String(h.mode||''):({lobby:'Indovina la canzone',regole:'Le regole',fine:'Classifica finale',spareggio:'Spareggio'})[stg]||'';
+  $('bMode').textContent=stg==='gioco'?String(h.mode||''):stg==='prova'?'Giro di prova · '+String(h.mode||''):({lobby:'Indovina la canzone',nomi:'Nomi delle squadre',regole:'Le regole',fine:'Classifica finale',spareggio:'Spareggio'})[stg]||'';
   $('bLeft').textContent=stg==='gioco'&&h.n?`Brano ${(+h.i||0)+1} di ${h.n}`:stg==='prova'?'Non conta per i punti':'';
   $('bHint').hidden=!(h.hint&&(stg==='gioco'||stg==='prova'));$('bHint').textContent=String(h.hint||'');
   $('bRules').hidden=stg!=='regole';if(stg==='regole'&&!$('bRules').children.length)$('bRules').innerHTML=RULES.map(r=>`<li>${esc(r)}</li>`).join('');
   $('bScores').innerHTML=teams.map((t,k)=>`<div class="${lock.includes(k)?'out':''}" style="background:${col(t.c)}"><span>${esc(t.n)}${jlv[k]===1?'<i>JOLLY ×2</i>':jlv[k]===2?'<i class="used">jolly usato</i>':''}</span><b>${+sc[k]||0}</b></div>`).join('');
-  $('bScores').hidden=!teams.length||stg==='lobby'||stg==='regole';
+  $('bScores').hidden=!teams.length||stg==='lobby'||stg==='regole'||stg==='nomi';
   $('bQr').hidden=stg!=='lobby';if(stg==='lobby'&&$('bQr').dataset.c!==bCodeCur){$('bQr').innerHTML=qrSvg(joinUrl(bCodeCur));$('bQr').dataset.c=bCodeCur}
   if(stg!=='gioco'&&stg!=='prova'){let big='',sub='',qh='';
     if(stg==='lobby'){const c=Array.isArray(h.cnt)?h.cnt:[];big=$('bCodeShow').textContent.replace(/.*codice /,'');sub='Inquadra il QR code col telefono, oppure apri '+String(h.url||location.host)+' → Telefono → codice';qh=teams.map((t,k)=>`<span style="background:${col(t.c)}">${esc(t.n)} · ${+c[k]||0}</span>`).join('')}
+    else if(stg==='nomi'){const c=Array.isArray(h.cnt)?h.cnt:[];big='Che nome date alla squadra?';sub='Scrivetelo dal telefono e premete «Salva il nome»';qh=teams.map((t,k)=>`<span style="background:${col(t.c)};font-size:clamp(18px,2.4vw,36px);padding:10px 22px">${esc(t.n)} · ${+c[k]||0}</span>`).join('')}
     else if(stg==='regole'){big='';sub=''}
     else if(stg==='fine'){const r=teams.map((t,k)=>({k,n:t.n,c:t.c,s:+sc[k]||0})).sort((a,b)=>b.s-a.s);const top=r[0]?.s,tie=r.filter(x=>x.s===top);
       big=h.champ!=null&&teams[h.champ]?'Vince '+teams[h.champ].n+'!':tie.length>1?'Parità!':'Vince '+(r[0]?.n||'')+'!';sub=h.champ==null&&tie.length>1?'Spareggio tra '+tie.map(x=>x.n).join(' e '):'Complimenti a tutti!';

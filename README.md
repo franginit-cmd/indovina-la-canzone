@@ -61,11 +61,12 @@ Serve un account **Spotify Premium**. Si collega solo il conduttore, i giocatori
 
 La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli in alto nello schermo del conduttore:
 
-1. **Collegamento**: il tabellone mostra un **QR code** e il codice. Chi inquadra il QR col telefono entra con il codice già scritto. I giocatori aprono il sito → **Telefono** → codice, nome e squadra. Il conduttore vede quanti telefoni ha ogni squadra.
-2. **Regole**: il tabellone le mostra a tutti.
-3. **Giro di prova**: un brano solo (lo scegli tu), i punti non contano.
-4. **Partita**: scegli il gioco nella barra arancione. Prima del primo «Via!» di ogni gioco puoi assegnare i **jolly** che le squadre ti chiedono a voce («Dai il jolly» accanto al punteggio).
-5. **Fine partita**: classifica. Se le prime sono a pari punti, c'è lo **spareggio**.
+1. **Collegamento**: il tabellone mostra un **QR code** e il codice. Chi inquadra il QR col telefono entra con il codice già scritto, mette il nome e sceglie la squadra (va toccata due volte per confermare). **Una volta scelta, la squadra non si può più cambiare**, nemmeno ricaricando la pagina.
+2. **Nomi delle squadre**: sui telefoni compare «Volete cambiare il nome della squadra?». Il nome salvato cambia subito per tutti; il conduttore può correggerlo in «Squadre e punti».
+3. **Regole**: il tabellone le mostra a tutti.
+4. **Giro di prova**: un brano solo (lo scegli tu), i punti non contano.
+5. **Partita**: scegli il gioco nella barra arancione. Prima del primo «Via!» di ogni gioco puoi assegnare i **jolly** che le squadre ti chiedono a voce («Dai il jolly» accanto al punteggio).
+6. **Fine partita**: classifica. Se le prime sono a pari punti, c'è lo **spareggio**.
 
 **Punti**
 - Risposta giusta **+1**, con il jolly attivo in quel gioco **+2**.
