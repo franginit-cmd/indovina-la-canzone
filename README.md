@@ -77,7 +77,7 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 - Ogni squadra ha **un solo jolly per tutta la partita**: vale per un intero gioco.
 - Con i pulsanti + e − accanto ai punteggi puoi correggere a mano.
 
-**Spareggio:** solo le squadre in parità hanno il pulsante attivo. Il conduttore preme «Pronti… VIA!»; dopo un tempo casuale il tabellone diventa **verde** e vince chi preme per primo. Chi preme prima del verde è eliminato; se sbagliano tutti si ripete.
+**Spareggio:** a brano secco, pescato a caso da «Canzoni famose» tra quelli non usati in partita. Possono prenotarsi solo le squadre in parità: chi risponde giusto vince, chi sbaglia lascia la risposta agli altri. Se sbagliano tutti, «Brano successivo» ne pesca un altro.
 
 **Brani generati:** in ogni gioco il pulsante **Genera brani a caso** pesca dalla raccolta nel file `public/brani.js`, che puoi modificare. Con Spotify collegato non servono i link: al «Via!» il gioco cerca il brano da solo. Con **Trova i link Spotify** puoi cercarli tutti prima e controllarli.
 
