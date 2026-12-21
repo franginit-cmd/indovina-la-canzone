@@ -275,6 +275,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
   <div class="top" id="bTop" hidden><span class="big" id="bMode">Indovina la canzone</span><span id="bLeft"></span><span id="bCodeShow"></span></div>
   <div id="bMain" hidden>
     <div id="bHint" hidden></div>
+    <ol id="bGRules" hidden style="text-align:left;font-size:clamp(18px,2.1vw,30px);max-width:46ch;display:grid;gap:1vh;margin:0;padding-left:1.4em"></ol>
     <ol id="bRules" hidden style="text-align:left;font-size:clamp(18px,2.2vw,32px);max-width:44ch;display:grid;gap:1vh;margin:0;padding-left:1.4em"></ol>
     <div id="bQr" hidden></div>
     <span class="big" id="bBig">In attesa del conduttore…</span>
@@ -337,6 +338,19 @@ const MODES=[
  {id:'decenni',n:'Anni 80 · 90 · 2000',how:'Una manche per decennio: titolo e cantante.',ex:'Take On Me - a-ha | indizio: anni \'80\nLike a Virgin - Madonna | indizio: anni \'80\nWonderwall - Oasis | indizio: anni \'90\nBlue (Da Ba Dee) - Eiffel 65 | indizio: anni \'90\nCrazy in Love - Beyoncé | indizio: anni 2000\nHey Ya! - OutKast | indizio: anni 2000'},
  {id:'italiana',n:'Musica italiana',how:'Solo canzoni italiane: indovina titolo e cantante.',ex:'Una lunga storia d\'amore - Gino Paoli\nPensieri e parole - Lucio Battisti\nLa bambola - Patty Pravo\nPiazza Grande - Lucio Dalla\nSiamo solo noi - Vasco Rossi\nL\'ombelico del mondo - Jovanotti'}
 ];
+const RG={
+ famose:['Parte una canzone famosa, italiana o straniera.','Chi si prenota deve dire il titolo e il cantante.'],
+ strumentali:['Parte un brano famoso senza voce: classica, colonne sonore, pop strumentale.','Chi si prenota deve dire il titolo e l\'autore (o il compositore).'],
+ cartoni:['Parte la sigla di un cartone animato o una canzone di un film d\'animazione.','Basta dire il nome del cartone o del film.'],
+ intro:['Si sentono solo i primi 5 secondi del brano, poi la musica si ferma.','Ci si può prenotare durante o dopo i 5 secondi: bisogna dire titolo e cantante.'],
+ anno:['Parte un brano: chi si prenota deve dire l\'anno in cui è uscito.','Il conduttore può accettare anche un anno vicino: lo dice prima di iniziare.'],
+ sigle:['Parte la sigla o la musica di un film o di una serie TV.','Basta dire il titolo del film o della serie.'],
+ continua:['Il brano parte e a un certo punto il conduttore lo ferma.','Chi si prenota deve cantare come continua la canzone: almeno una riga, con le parole giuste.'],
+ cantante:['Parte un brano: non serve il titolo.','Basta dire chi lo canta (il cantante o il gruppo).'],
+ decenni:['Brani degli anni \'80, \'90 e 2000: sul tabellone compare il decennio come indizio.','Chi si prenota deve dire il titolo e il cantante.'],
+ italiana:['Solo canzoni italiane, dagli anni \'50 a oggi.','Chi si prenota deve dire il titolo e il cantante.']};
+const PUNTI='Giusta: +1 punto (+2 con il jolly). Sbagliata: −1 punto e la squadra è fuori per quel brano.';
+const rulesOf=m=>[...(RG[m.id]||[m.how]),PUNTI];
 const MI=id=>MODES.find(m=>m.id===id)||MODES[0];
 const store={get(k,d){try{const v=localStorage.getItem('igc_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('igc_'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -404,6 +418,7 @@ function idx(){const n=list().length;return Math.min(S.idxs[S.mode]||0,Math.max(
 function pub(){if(!gr||!S)return;const m=MI(S.mode);
   gr.presence({h:{teams:S.teams,ph:S.ph,r:S.r,mode:m.n,anno:m.anno?1:0,first:S.q[0]||null,lock:S.lock,ans:S.ph==='rev'?S.ans:null,kar:S.ph==='rev'&&S.kar===1?1:0,
     sc:S.showSc?S.scores:null,show:S.showSc?1:0,i:idx(),n:list().length,hint:(curSong()||{}).h||'',q:S.q.slice(0,8).map(x=>({nick:x.nick,team:x.team})),win:S.win||null,given:S.given||null,
+    rules:S.ph==='wait'&&(S.stage==='gioco'||S.stage==='prova')?rulesOf(MI(S.mode)):null,
     stage:S.stage,cnt:cnt(),jl:S.teams.map((t,k)=>jl(k)),tie:S.stage==='spareggio'||S.showSc?S.tie:[],champ:S.champ,url:location.host}}).catch(()=>{})}
 function save(){S.lists[S.mode]=$('songs').value;store.set('host2',S)}
 
@@ -455,7 +470,7 @@ function renderHost(){
   renderStage();
   S.ans=cur?cur.t+(m.yr&&cur.y?' ('+cur.y+')':''):'';
   $('hModes').innerHTML=MODES.map(x=>`<button data-m="${x.id}" aria-pressed="${x.id===S.mode}">${esc(x.n)}</button>`).join('');
-  const spg=S.stage==='spareggio';$('hMode').textContent=spg?'Spareggio · brano secco':m.n;$('hHow').textContent=spg?'Possono prenotarsi solo: '+S.tie.map(k=>S.teams[k]?.n||'').join(', ')+'. Chi risponde giusto vince; se sbaglia, la risposta passa agli altri.':m.how;
+  const spg=S.stage==='spareggio';$('hMode').textContent=spg?'Spareggio · brano secco':m.n;$('hHow').textContent=spg?'Possono prenotarsi solo: '+S.tie.map(k=>S.teams[k]?.n||'').join(', ')+'. Chi risponde giusto vince; se sbaglia, la risposta passa agli altri.':rulesOf(m).join(' ');
   $('hLeft').textContent=spg?'':L.length?`Brano ${i+1} di ${L.length}`:(m.audio?'Carica i file audio qui accanto':'Aggiungi i brani qui accanto');
   $('hHint').hidden=!(cur&&cur.h);$('hHint').textContent=cur&&cur.h?cur.h:'';
   const sp=$('hSp');if(cur&&cur.u&&!m.audio){sp.hidden=false;sp.setAttribute('href',cur.u)}else sp.hidden=true;
@@ -773,6 +788,7 @@ async function boardJoin(c){store.set('bcode',c);bCodeCur=c;
     renderBoard(h?h.presence.h:null)});
   gb.onConnection(on=>{if(!on)$('bSub').textContent='Ricollegamento…'});}
 function renderBoard(h){
+  $('bGRules').hidden=true;
   const main=$('bMain');main.style.background='';main.style.color='';
   if(!h){$('bQr').hidden=true;$('bBig').textContent='In attesa del conduttore…';$('bSub').textContent='';$('bQueue').innerHTML='';$('bHint').hidden=true;$('bScores').hidden=true;return}
   const teams=Array.isArray(h.teams)?h.teams.slice(0,6):[],sc=Array.isArray(h.sc)?h.sc:[],lock=Array.isArray(h.lock)?h.lock:[];
@@ -793,6 +809,8 @@ function renderBoard(h){
       big=h.champ!=null&&teams[h.champ]?'Vince '+teams[h.champ].n+'!':tie.length>1?'Parità!':'Vince '+(r[0]?.n||'')+'!';sub=h.champ==null&&tie.length>1?'Spareggio tra '+tie.map(x=>x.n).join(' e '):'Complimenti a tutti!';
       qh=r.map((x,i)=>`<span style="background:${col(x.c)}">${i+1}. ${esc(x.n)} · ${x.s}</span>`).join('');if(h.champ!=null&&teams[h.champ]){main.style.background=col(teams[h.champ].c);main.style.color='#1b1412'}}
     $('bBig').textContent=big;$('bSub').textContent=sub;$('bQueue').innerHTML=qh;return}
+  const rl=Array.isArray(h.rules)?h.rules.slice(0,6):null;
+  if(rl&&h.ph==='wait'&&(stg==='gioco'||stg==='prova')){$('bGRules').hidden=false;$('bGRules').innerHTML=rl.map(r=>`<li>${esc(r)}</li>`).join('')}
   const f=h.first,q=Array.isArray(h.q)?h.q:[];let big='Pronti?',sub='Tra poco parte il brano';
   if(h.ph==='open'){big='Prenotatevi!';sub=lock.length?'Sbagliato'+(stg==='gioco'?' (−1)':'')+', fuori per questo brano: '+lock.map(t=>teams[t]?.n||'').join(', '):'Il primo che preme risponde'}
   else if(h.ph==='buzz'&&f&&teams[f.team]){big=teams[f.team].n;sub=String(f.nick||'')+' risponde!'+(stg==='gioco'&&jlv[f.team]===1?' · JOLLY ×2':'');main.style.background=col(teams[f.team].c);main.style.color='#1b1412'}

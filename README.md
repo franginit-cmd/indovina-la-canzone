@@ -70,6 +70,23 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 
 **Nuova partita:** pulsante in alto nello schermo del conduttore. «Stesse squadre e giocatori» azzera punti e jolly e riparte dal collegamento; «Squadre nuove» crea un nuovo codice: tabellone e telefoni passano da soli alla nuova partita e i giocatori scelgono di nuovo la squadra.
 
+**Regole dei giochi** (compaiono sul tabellone prima di ogni brano)
+
+| Gioco | Regola |
+|---|---|
+| Canzoni famose | Parte una canzone famosa, italiana o straniera: bisogna dire titolo e cantante. |
+| Strumentali famose | Parte un brano famoso senza voce (classica, colonne sonore, pop strumentale): bisogna dire titolo e autore o compositore. |
+| Cartoni animati | Parte la sigla di un cartone o una canzone di un film d'animazione: basta il nome del cartone o del film. |
+| Intro flash | Si sentono solo i primi 5 secondi, poi la musica si ferma: bisogna dire titolo e cantante. |
+| Indovina l'anno | Chi si prenota dice l'anno di uscita; il conduttore può accettare un anno vicino, se lo dice prima di iniziare. |
+| Sigle TV e film | Parte la sigla o la musica di un film o di una serie: basta il titolo. |
+| Continua la canzone | Il conduttore ferma il brano: chi si prenota canta come continua, almeno una riga, con le parole giuste. |
+| Indovina il cantante | Non serve il titolo: basta dire chi canta (cantante o gruppo). |
+| Anni 80 · 90 · 2000 | Il tabellone mostra il decennio come indizio: bisogna dire titolo e cantante. |
+| Musica italiana | Solo canzoni italiane dagli anni '50 a oggi: bisogna dire titolo e cantante. |
+
+In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1 e la squadra è fuori per quel brano.
+
 **Punti**
 - I punteggi li vede solo il conduttore. Sul tabellone ci sono solo i nomi delle squadre e chi ha il jolly attivo: è il conduttore a decidere quando mostrare i punteggi, con il pulsante sopra le squadre (anche a fine partita).
 - Risposta giusta **+1**, con il jolly attivo in quel gioco **+2**.
