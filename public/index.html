@@ -145,6 +145,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
       </div>
       <div id="hGame" style="display:grid;gap:16px">
       <div class="round"><span class="big" id="hMode">Canzoni famose</span><span class="small" id="hLeft"></span></div>
+      <div id="hInfo" style="background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px" hidden></div>
       <p class="how" id="hHow"></p>
       <div class="hint" id="hHint" hidden></div>
       <div class="audio" id="hSpot" hidden>
@@ -329,19 +330,19 @@ const DEF=[['Arancioni',0],['Azzurri',1],['Gialli',2],['Verdi',3]].map(([n,i])=>
 const MODES=[
  {id:'famose',n:'Canzoni famose',how:'Riconosci titolo e cantante.',ex:'Volare - Domenico Modugno\nBohemian Rhapsody - Queen\nVamos a la playa - Righeira\nBillie Jean - Michael Jackson\nAlbachiara - Vasco Rossi\nWannabe - Spice Girls'},
  {id:'strumentali',n:'Strumentali famose',how:'Brani famosi senza voce: indovina titolo e autore.',ex:'Oxygène (Part IV) - Jean-Michel Jarre\nPopcorn - Hot Butter\nAxel F - Harold Faltermeyer\nChariots of Fire - Vangelis\nNuvole bianche - Ludovico Einaudi\nFür Elise (Per Elisa) - Ludwig van Beethoven'},
- {id:'cartoni',n:'Cartoni animati',sq:'sigla',how:'Indovina il cartone dalla sigla.',ex:'Pokémon\nDragon Ball\nHolly e Benji\nLupin III\nI Puffi\nHeidi'},
+ {id:'cartoni',n:'Cartoni animati',ka:1,how:'Indovina il cartone dalla sigla italiana.',ex:'Kiss me Licia - Cristina D\'Avena\nHolly e Benji due fuoriclasse - Paolo Picutti\nPokémon - Giorgio Vanni\nHeidi - Elisabetta Viviani\nOcchi di gatto - Cristina D\'Avena\nUfo Robot - Actarus'},
  {id:'intro',n:'Intro flash',how:'Fai sentire solo i primi 5 secondi, poi ferma la musica.',ex:'Smells Like Teen Spirit - Nirvana\nSeven Nation Army - The White Stripes\nSweet Child O\' Mine - Guns N\' Roses\nAnother One Bites the Dust - Queen\nSapore di sale - Gino Paoli\nThriller - Michael Jackson'},
  {id:'anno',n:'Indovina l\'anno',how:'Chi si prenota dice a voce l\'anno del brano: decidi tu se accettare anche un anno vicino.',yr:1,ex:'Volare - Domenico Modugno | 1958\nBohemian Rhapsody - Queen | 1975\nAlbachiara - Vasco Rossi | 1979\nBillie Jean - Michael Jackson | 1983\nWannabe - Spice Girls | 1996\nVamos a la playa - Righeira | 1983'},
  {id:'sigle',n:'Sigle TV e film',sq:'theme',how:'Indovina il film o la serie.',ex:'Friends\nStar Wars\nIl Padrino\nMission: Impossible\nGhostbusters\nTitanic'},
- {id:'continua',n:'Continua la canzone',how:'Ferma la musica: la squadra prenotata deve cantare come continua.',ex:'Azzurro - Adriano Celentano\nIl cielo in una stanza - Mina\nLa canzone del sole - Lucio Battisti\nSarà perché ti amo - Ricchi e Poveri\nGloria - Umberto Tozzi\nL\'italiano - Toto Cutugno'},
+ {id:'continua',n:'Continua la canzone',ka:1,how:'Ferma la musica: la squadra prenotata deve cantare come continua.',ex:'Azzurro - Adriano Celentano\nIl cielo in una stanza - Mina\nLa canzone del sole - Lucio Battisti\nSarà perché ti amo - Ricchi e Poveri\nGloria - Umberto Tozzi\nL\'italiano - Toto Cutugno'},
  {id:'cantante',n:'Indovina il cantante',how:'Basta il nome di chi canta.',ex:'Bad Guy - Billie Eilish\nRolling in the Deep - Adele\nVita spericolata - Vasco Rossi\nShape of You - Ed Sheeran\nLa solitudine - Laura Pausini\nUptown Funk - Mark Ronson e Bruno Mars'},
  {id:'decenni',n:'Anni 80 · 90 · 2000',how:'Una manche per decennio: titolo e cantante.',ex:'Take On Me - a-ha | indizio: anni \'80\nLike a Virgin - Madonna | indizio: anni \'80\nWonderwall - Oasis | indizio: anni \'90\nBlue (Da Ba Dee) - Eiffel 65 | indizio: anni \'90\nCrazy in Love - Beyoncé | indizio: anni 2000\nHey Ya! - OutKast | indizio: anni 2000'},
- {id:'italiana',n:'Musica italiana',how:'Solo canzoni italiane: indovina titolo e cantante.',ex:'Una lunga storia d\'amore - Gino Paoli\nPensieri e parole - Lucio Battisti\nLa bambola - Patty Pravo\nPiazza Grande - Lucio Dalla\nSiamo solo noi - Vasco Rossi\nL\'ombelico del mondo - Jovanotti'}
+ {id:'italiana',n:'Musica italiana',ka:1,how:'Solo canzoni italiane: indovina titolo e cantante.',ex:'Una lunga storia d\'amore - Gino Paoli\nPensieri e parole - Lucio Battisti\nLa bambola - Patty Pravo\nPiazza Grande - Lucio Dalla\nSiamo solo noi - Vasco Rossi\nL\'ombelico del mondo - Jovanotti'}
 ];
 const RG={
  famose:['Parte una canzone famosa, italiana o straniera.','Chi si prenota deve dire il titolo e il cantante.'],
  strumentali:['Parte un brano famoso senza voce: classica, colonne sonore, pop strumentale.','Chi si prenota deve dire il titolo e l\'autore (o il compositore).'],
- cartoni:['Parte la sigla di un cartone animato o una canzone di un film d\'animazione.','Basta dire il nome del cartone o del film.'],
+ cartoni:['Parte la sigla italiana di un cartone animato o una canzone italiana di un film d\'animazione.','Basta dire il nome del cartone o del film.'],
  intro:['Si sentono solo i primi 5 secondi del brano, poi la musica si ferma.','Ci si può prenotare durante o dopo i 5 secondi: bisogna dire titolo e cantante.'],
  anno:['Parte un brano: chi si prenota deve dire l\'anno in cui è uscito.','Il conduttore può accettare anche un anno vicino: lo dice prima di iniziare.'],
  sigle:['Parte la sigla o la musica di un film o di una serie TV.','Basta dire il titolo del film o della serie.'],
@@ -412,7 +413,7 @@ function newCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i
 function fresh(){return{code:newCode(),teams:DEF.map(t=>({...t})),scores:[0,0,0,0],mode:'famose',lists:{},idxs:{},r:1,ph:'wait',q:[],lock:[],guess:{},ans:'',kar:null,stage:'lobby',jolly:{},manche:1,mStarted:false,sp:null,tie:[],champ:null}}
 function fix(){if(!MODES.some(x=>x.id===S.mode))S.mode='famose';S.stage=S.stage||'lobby';S.jolly=S.jolly||{};S.manche=S.manche||1;S.tie=S.tie||[];S.guess=S.guess||{};S.sp=null}
 function parse(l){const f=l.split('|').map(x=>x.trim());const o={t:f[0]||'',u:'',y:null,h:''};
-  for(const x of f.slice(1)){if(/^https:\/\/open\.spotify\.com\//.test(x))o.u=x;else if(/^\d{4}$/.test(x))o.y=+x;else if(x)o.h=x.replace(/^indizio:\s*/i,'')}return o}
+  for(const x of f.slice(1)){if(/^https:\/\/open\.spotify\.com\//.test(x))o.u=x;else if(/^\d{4}$/.test(x))o.y=+x;else if(/^karaoke$/i.test(x))o.k=1;else if(x)o.h=x.replace(/^indizio:\s*/i,'')}return o}
 function list(){return $('songs').value.split('\n').map(l=>l.trim()).filter(Boolean).map(parse)}
 function idx(){const n=list().length;return Math.min(S.idxs[S.mode]||0,Math.max(0,n-1))}
 function pub(){if(!gr||!S)return;const m=MI(S.mode);
@@ -471,6 +472,7 @@ function renderHost(){
   S.ans=cur?cur.t+(m.yr&&cur.y?' ('+cur.y+')':''):'';
   $('hModes').innerHTML=MODES.map(x=>`<button data-m="${x.id}" aria-pressed="${x.id===S.mode}">${esc(x.n)}</button>`).join('');
   const spg=S.stage==='spareggio';$('hMode').textContent=spg?'Spareggio · brano secco':m.n;$('hHow').textContent=spg?'Possono prenotarsi solo: '+S.tie.map(k=>S.teams[k]?.n||'').join(', ')+'. Chi risponde giusto vince; se sbaglia, la risposta passa agli altri.':rulesOf(m).join(' ');
+  renderInfo(cur);
   $('hLeft').textContent=spg?'':L.length?`Brano ${i+1} di ${L.length}`:(m.audio?'Carica i file audio qui accanto':'Aggiungi i brani qui accanto');
   $('hHint').hidden=!(cur&&cur.h);$('hHint').textContent=cur&&cur.h?cur.h:'';
   const sp=$('hSp');if(cur&&cur.u&&!m.audio){sp.hidden=false;sp.setAttribute('href',cur.u)}else sp.hidden=true;
@@ -716,16 +718,27 @@ const spCache={},spLast={};
 async function spFind(t){const k=S.mode+'|'+t;if(spCache[k])return spCache[k];
   const m=MI(S.mode);const q=(m.sq?t+' '+m.sq:t.replace(/ - /,' ')).slice(0,200);
   const j=await sp('/search?type=track&limit=1&q='+encodeURIComponent(q));const tr=j?.tracks?.items?.[0];if(!tr)return null;
-  spCache[k]=tr.id;spLast[tr.id]='trovato: '+tr.name+' – '+(tr.artists||[]).map(a=>a.name).join(', ');return tr.id}
+  spCache[k]=tr.id;const ar=(tr.artists||[]).map(a=>a.name).join(', ');spLast[tr.id]='trovato: '+tr.name+' – '+ar;
+  spMeta[k]={name:tr.name,ar,y:(tr.album?.release_date||'').slice(0,4)};try{renderInfo(curSong())}catch(e){}return tr.id}
+function renderInfo(cur){const el=$('hInfo');if(!cur||!cur.t){el.hidden=true;return}el.hidden=false;
+  const mt=spMeta[S.mode+'|'+cur.t],m=MI(S.mode),y=cur.y||(mt&&/^\d{4}$/.test(mt.y)?mt.y:'');
+  const parts=['Risposta: '+cur.t,'anno: '+(y?y+(cur.y?'':' (da Spotify, può essere l\'anno di una raccolta)'):'non indicato')];
+  if(cur.k||m.ka)parts.push('brano da karaoke');
+  if(mt)parts.push('su Spotify: '+mt.name+' – '+mt.ar);
+  el.textContent=parts.join(' · ');
+  if(!cur.y&&!mt&&spOn()&&!metaTried[S.mode+'|'+cur.t]){metaTried[S.mode+'|'+cur.t]=1;spFind(cur.t).catch(()=>{})}}
+const spMeta={},metaTried={};
 $('bGen').onclick=()=>{const raw=(window.BANK||{})[S.mode];if(!raw){$('genMsg').textContent='Per questo gioco non c\'è una raccolta: servono i tuoi file audio.';return}
   const L=raw.split('\n').map(x=>x.trim()).filter(Boolean);for(let i=L.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[L[i],L[k]]=[L[k],L[i]]}
   const n=Math.max(3,Math.min(L.length,Math.round(Number($('genN').value)||10)));
-  $('songs').value=L.slice(0,n).join('\n');S.idxs[S.mode]=0;resetRound();setPh('wait');
+  const pick=L.slice(0,n),isK=x=>/\|\s*karaoke\s*(\||$)/i.test(x);
+  if(!MI(S.mode).ka&&!pick.some(isK)){const ks=L.slice(n).filter(isK);if(ks.length)pick[Math.floor(Math.random()*pick.length)]=ks[0]}
+  $('songs').value=pick.join('\n');S.idxs[S.mode]=0;resetRound();setPh('wait');
   $('genMsg').textContent=`Scelti ${n} brani a caso su ${L.length}.`+(spOn()?' Al «Via!» il gioco li cerca da solo su Spotify.':' Collega Spotify per farli partire da soli, oppure falli partire tu.')};
 $('bFind').onclick=async()=>{const lines=$('songs').value.split('\n');let found=0,miss=[];$('bFind').disabled=true;
   for(let i=0;i<lines.length;i++){const l=lines[i].trim();if(!l||/open\.spotify\.com\/track\//.test(l))continue;
     $('genMsg').textContent=`Cerco ${i+1} di ${lines.length}…`;const id=await spFind(parse(l).t);
-    if(id){lines[i]=l+' | https://open.spotify.com/track/'+id;found++}else miss.push(parse(l).t)}
+    if(id){const mt=spMeta[S.mode+'|'+parse(l).t];lines[i]=l+' | https://open.spotify.com/track/'+id+(!parse(l).y&&mt&&/^\d{4}$/.test(mt.y)?' | '+mt.y:'');found++}else miss.push(parse(l).t)}
   $('songs').value=lines.join('\n');save();renderHost();$('bFind').disabled=false;
   $('genMsg').textContent=`Link trovati: ${found}.`+(miss.length?' Non trovati: '+miss.join(', ')+'.':'')+' Controlla che siano le versioni giuste aprendo i link.'};
 /* --- player dentro il gioco (Web Playback SDK) --- */

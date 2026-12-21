@@ -2,16 +2,17 @@
 // Una riga per brano, nello stesso formato della lista del gioco:
 //   Titolo - Artista | anno | indizio: testo
 // Puoi aggiungere, togliere o correggere righe liberamente.
-// Per «Cartoni animati» e «Sigle TV e film» la riga è il nome del cartone o del film:
-// il gioco cerca su Spotify la sigla con quel nome.
+// Per «Cartoni animati» ci sono solo sigle italiane (titolo - interprete).
+// Per «Sigle TV e film» la riga è il nome del film o della serie: il gioco cerca la sigla.
+// «| karaoke» segna i brani italiani cantati adatti al karaoke: «Genera brani a caso» ne mette sempre almeno uno.
 window.BANK = {
   famose: `
-Volare - Domenico Modugno
-Azzurro - Adriano Celentano
-Il mondo - Jimmy Fontana
+Volare - Domenico Modugno | karaoke
+Azzurro - Adriano Celentano | karaoke
+Il mondo - Jimmy Fontana | karaoke
 Bohemian Rhapsody - Queen
 Billie Jean - Michael Jackson
-Albachiara - Vasco Rossi
+Albachiara - Vasco Rossi | karaoke
 Wannabe - Spice Girls
 Hotel California - Eagles
 Imagine - John Lennon
@@ -22,19 +23,19 @@ I Will Always Love You - Whitney Houston
 Dancing Queen - ABBA
 Livin' on a Prayer - Bon Jovi
 Don't Stop Believin' - Journey
-Gloria - Umberto Tozzi
-Felicità - Al Bano e Romina Power
-L'italiano - Toto Cutugno
+Gloria - Umberto Tozzi | karaoke
+Felicità - Al Bano e Romina Power | karaoke
+L'italiano - Toto Cutugno | karaoke
 Vamos a la playa - Righeira
-La donna cannone - Francesco De Gregori
-Una vita da mediano - Ligabue
+La donna cannone - Francesco De Gregori | karaoke
+Una vita da mediano - Ligabue | karaoke
 Happy - Pharrell Williams
 Rolling in the Deep - Adele
 Shape of You - Ed Sheeran
 Despacito - Luis Fonsi
 Uptown Funk - Mark Ronson, Bruno Mars
-Zitti e buoni - Måneskin
-Soldi - Mahmood
+Zitti e buoni - Måneskin | karaoke
+Soldi - Mahmood | karaoke
 Blinding Lights - The Weeknd`,
 
   strumentali: `
@@ -76,36 +77,32 @@ Danza ungherese n. 5 - Johannes Brahms
 Danza della Fata Confetto (Lo schiaccianoci) - Pëtr Il'ič Čajkovskij`,
 
   cartoni: `
-Pokémon
-Dragon Ball
-Holly e Benji
-Lupin III
-I Puffi
-Heidi
-Lady Oscar
-Mila e Shiro
-Doraemon
-Sailor Moon
-Capitan Harlock
-Atlas Ufo Robot Goldrake
-L'Ape Maia
-Candy Candy
-Kiss me Licia
-Occhi di gatto
-Detective Conan
-One Piece
-Hello Spank
-Pippi Calzelunghe
-Mazinga Z
-Lamù
-Ken il guerriero
-Remì
-Hamtaro
-Peppa Pig
-Il re leone - Hakuna Matata
-La sirenetta - In fondo al mar
-Toy Story - Hai un amico in me
-Frozen - All'alba sorgerò`,
+Kiss me Licia - Cristina D'Avena
+Occhi di gatto - Cristina D'Avena
+I Puffi sanno - Cristina D'Avena
+Mila e Shiro due cuori nella pallavolo - Cristina D'Avena
+Sailor Moon - Cristina D'Avena
+Hello! Spank - Cristina D'Avena
+Pollon, Pollon combinaguai - Cristina D'Avena
+Memole dolce Memole - Cristina D'Avena
+Siamo fatti così - Cristina D'Avena
+Hamtaro piccoli criceti, grandi avventure - Cristina D'Avena
+One Piece - Tutti all'arrembaggio! - Cristina D'Avena
+Pokémon - Giorgio Vanni
+Dragon Ball - Giorgio Vanni
+Detective Conan - Giorgio Vanni
+Holly e Benji due fuoriclasse - Paolo Picutti
+Ken il guerriero - Giampi Daldello
+Lupin, l'incorreggibile Lupin - Enzo Draghi
+Lady Oscar - I Cavalieri del Re
+Capitan Harlock - La Banda dei Bucanieri
+Ufo Robot - Actarus
+Jeeg robot d'acciaio - Roberto Fogu
+Heidi - Elisabetta Viviani
+Candy Candy - Le Mele Verdi
+Il cerchio della vita (Il re leone) - Ivana Spagna
+Hai un amico in me (Toy Story) - Riccardo Cocciante
+All'alba sorgerò (Frozen) - Serena Autieri`,
 
   intro: `
 Smells Like Teen Spirit - Nirvana
@@ -127,27 +124,27 @@ Jump - Van Halen
 Gimme! Gimme! Gimme! - ABBA
 Last Christmas - Wham!
 Blinding Lights - The Weeknd
-Sapore di sale - Gino Paoli
-Musica leggerissima - Colapesce, Dimartino
+Sapore di sale - Gino Paoli | karaoke
+Musica leggerissima - Colapesce, Dimartino | karaoke
 Children - Robert Miles
 Mambo No. 5 - Lou Bega
 What Is Love - Haddaway`,
 
   anno: `
-Volare - Domenico Modugno | 1958
-Azzurro - Adriano Celentano | 1968
+Volare - Domenico Modugno | 1958 | karaoke
+Azzurro - Adriano Celentano | 1968 | karaoke
 Imagine - John Lennon | 1971
 Bohemian Rhapsody - Queen | 1975
 Dancing Queen - ABBA | 1976
-Ti amo - Umberto Tozzi | 1977
-Albachiara - Vasco Rossi | 1979
-Gloria - Umberto Tozzi | 1979
-Sarà perché ti amo - Ricchi e Poveri | 1981
-Felicità - Al Bano e Romina Power | 1982
+Ti amo - Umberto Tozzi | 1977 | karaoke
+Albachiara - Vasco Rossi | 1979 | karaoke
+Gloria - Umberto Tozzi | 1979 | karaoke
+Sarà perché ti amo - Ricchi e Poveri | 1981 | karaoke
+Felicità - Al Bano e Romina Power | 1982 | karaoke
 Billie Jean - Michael Jackson | 1983
 Vamos a la playa - Righeira | 1983
-L'italiano - Toto Cutugno | 1983
-Vita spericolata - Vasco Rossi | 1983
+L'italiano - Toto Cutugno | 1983 | karaoke
+Vita spericolata - Vasco Rossi | 1983 | karaoke
 Like a Virgin - Madonna | 1984
 We Are the World - USA for Africa | 1985
 Livin' on a Prayer - Bon Jovi | 1986
@@ -165,9 +162,9 @@ Happy - Pharrell Williams | 2013
 Uptown Funk - Mark Ronson, Bruno Mars | 2014
 Despacito - Luis Fonsi | 2017
 Shape of You - Ed Sheeran | 2017
-Soldi - Mahmood | 2019
+Soldi - Mahmood | 2019 | karaoke
 Blinding Lights - The Weeknd | 2019
-Zitti e buoni - Måneskin | 2021`,
+Zitti e buoni - Måneskin | 2021 | karaoke`,
 
   sigle: `
 Friends
@@ -199,7 +196,8 @@ Il commissario Montalbano
 Un posto al sole
 Beautiful
 Twin Peaks
-Mr. Bean`,
+Mr. Bean
+Furia - Mal | karaoke`,
 
   continua: `
 Azzurro - Adriano Celentano
@@ -247,19 +245,19 @@ Vogue - Madonna
 Rocket Man - Elton John
 Heroes - David Bowie
 Smooth Operator - Sade
-Vita spericolata - Vasco Rossi
-La solitudine - Laura Pausini
-Senza una donna - Zucchero
-Come saprei - Giorgia
-Almeno tu nell'universo - Mia Martini
-Caruso - Lucio Dalla
-La cura - Franco Battiato
-Sere nere - Tiziano Ferro
-Più bella cosa - Eros Ramazzotti
-Due vite - Marco Mengoni
-Brividi - Mahmood, Blanco
-Rotolando verso sud - Negrita
-Tuta gold - Mahmood`,
+Vita spericolata - Vasco Rossi | karaoke
+La solitudine - Laura Pausini | karaoke
+Senza una donna - Zucchero | karaoke
+Come saprei - Giorgia | karaoke
+Almeno tu nell'universo - Mia Martini | karaoke
+Caruso - Lucio Dalla | karaoke
+La cura - Franco Battiato | karaoke
+Sere nere - Tiziano Ferro | karaoke
+Più bella cosa - Eros Ramazzotti | karaoke
+Due vite - Marco Mengoni | karaoke
+Brividi - Mahmood, Blanco | karaoke
+Rotolando verso sud - Negrita | karaoke
+Tuta gold - Mahmood | karaoke`,
 
   decenni: `
 Take On Me - a-ha | indizio: anni '80
@@ -269,6 +267,7 @@ Don't You (Forget About Me) - Simple Minds | indizio: anni '80
 Girls Just Want to Have Fun - Cyndi Lauper | indizio: anni '80
 Wake Me Up Before You Go-Go - Wham! | indizio: anni '80
 Self Control - Raf | indizio: anni '80
+Una storia importante - Eros Ramazzotti | indizio: anni '80 | karaoke
 Sweet Dreams (Are Made of This) - Eurythmics | indizio: anni '80
 Never Gonna Give You Up - Rick Astley | indizio: anni '80
 Every Breath You Take - The Police | indizio: anni '80
@@ -278,7 +277,7 @@ Wannabe - Spice Girls | indizio: anni '90
 ...Baby One More Time - Britney Spears | indizio: anni '90
 Losing My Religion - R.E.M. | indizio: anni '90
 Zombie - The Cranberries | indizio: anni '90
-Gli anni - 883 | indizio: anni '90
+Gli anni - 883 | indizio: anni '90 | karaoke
 Barbie Girl - Aqua | indizio: anni '90
 Rhythm Is a Dancer - Snap! | indizio: anni '90
 What Is Love - Haddaway | indizio: anni '90
@@ -291,7 +290,8 @@ Seven Nation Army - The White Stripes | indizio: anni 2000
 Hips Don't Lie - Shakira | indizio: anni 2000
 Viva la Vida - Coldplay | indizio: anni 2000
 Rehab - Amy Winehouse | indizio: anni 2000
-Crazy - Gnarls Barkley | indizio: anni 2000`,
+Crazy - Gnarls Barkley | indizio: anni 2000
+Rosso relativo - Tiziano Ferro | indizio: anni 2000 | karaoke`,
 
   italiana: `
 Grazie dei fiori - Nilla Pizzi

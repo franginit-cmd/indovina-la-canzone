@@ -76,7 +76,7 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 |---|---|
 | Canzoni famose | Parte una canzone famosa, italiana o straniera: bisogna dire titolo e cantante. |
 | Strumentali famose | Parte un brano famoso senza voce (classica, colonne sonore, pop strumentale): bisogna dire titolo e autore o compositore. |
-| Cartoni animati | Parte la sigla di un cartone o una canzone di un film d'animazione: basta il nome del cartone o del film. |
+| Cartoni animati | Parte la sigla italiana di un cartone o una canzone italiana di un film d'animazione: basta il nome del cartone o del film. |
 | Intro flash | Si sentono solo i primi 5 secondi, poi la musica si ferma: bisogna dire titolo e cantante. |
 | Indovina l'anno | Chi si prenota dice l'anno di uscita; il conduttore può accettare un anno vicino, se lo dice prima di iniziare. |
 | Sigle TV e film | Parte la sigla o la musica di un film o di una serie: basta il titolo. |
@@ -97,6 +97,10 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1 e la squadra è f
 **Spareggio:** a brano secco, pescato a caso da «Canzoni famose» tra quelli non usati in partita. Possono prenotarsi solo le squadre in parità: chi risponde giusto vince, chi sbaglia lascia la risposta agli altri. Se sbagliano tutti, «Brano successivo» ne pesca un altro.
 
 **Brani generati:** in ogni gioco il pulsante **Genera brani a caso** pesca dalla raccolta nel file `public/brani.js`, che puoi modificare. Con Spotify collegato non servono i link: al «Via!» il gioco cerca il brano da solo. Con **Trova i link Spotify** puoi cercarli tutti prima e controllarli.
+
+**Karaoke:** i brani italiani cantati adatti al karaoke sono segnati con `| karaoke` in `public/brani.js` (in «Cartoni animati», «Continua la canzone» e «Musica italiana» lo sono tutti). «Genera brani a caso» ne mette sempre almeno uno in ogni lista, tranne in «Strumentali famose».
+
+**Aiuto per il conduttore:** sotto il nome del gioco compaiono risposta, anno e se il brano è da karaoke. Se l'anno non è nella lista e Spotify è collegato, lo prende da Spotify (può essere l'anno di una raccolta).
 
 Formato della lista brani, una riga per brano:
 ```
