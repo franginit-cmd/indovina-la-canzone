@@ -37,6 +37,44 @@ Zitti e buoni - Måneskin
 Soldi - Mahmood
 Blinding Lights - The Weeknd`,
 
+  strumentali: `
+Oxygène (Part IV) - Jean-Michel Jarre
+Popcorn - Hot Butter
+Axel F - Harold Faltermeyer
+Chariots of Fire - Vangelis
+Tubular Bells - Mike Oldfield
+Albatross - Fleetwood Mac
+Apache - The Shadows
+Misirlou - Dick Dale
+Green Onions - Booker T. & the M.G.'s
+Frankenstein - The Edgar Winter Group
+Jessica - The Allman Brothers Band
+Take Five - The Dave Brubeck Quartet
+The Entertainer - Scott Joplin
+Sandstorm - Darude
+Children - Robert Miles
+Café del Mar - Energy 52
+Nuvole bianche - Ludovico Einaudi
+Experience - Ludovico Einaudi
+Comptine d'un autre été - Yann Tiersen
+Clair de lune - Claude Debussy
+Gymnopédie n. 1 - Erik Satie
+Für Elise (Per Elisa) - Ludwig van Beethoven
+Canon in D (Canone in re) - Johann Pachelbel
+Boléro - Maurice Ravel
+La primavera (Le quattro stagioni) - Antonio Vivaldi
+Eine kleine Nachtmusik - Wolfgang Amadeus Mozart
+Rondò alla turca - Wolfgang Amadeus Mozart
+Marcia di Radetzky - Johann Strauss padre
+Sul bel Danubio blu - Johann Strauss figlio
+Toccata e fuga in re minore - Johann Sebastian Bach
+Così parlò Zarathustra - Richard Strauss
+In the Hall of the Mountain King (Nell'antro del re della montagna) - Edvard Grieg
+Il volo del calabrone - Nikolaj Rimskij-Korsakov
+Guglielmo Tell, Ouverture - Gioachino Rossini
+Danza ungherese n. 5 - Johannes Brahms
+Danza della Fata Confetto (Lo schiaccianoci) - Pëtr Il'ič Čajkovskij`,
+
   cartoni: `
 Pokémon
 Dragon Ball
