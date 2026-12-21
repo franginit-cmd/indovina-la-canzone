@@ -293,32 +293,53 @@ Viva la Vida - Coldplay | indizio: anni 2000
 Rehab - Amy Winehouse | indizio: anni 2000
 Crazy - Gnarls Barkley | indizio: anni 2000`,
 
-  tradotta: `
-Hotel California - Eagles | indizio: Albergo California
-Don't Stop Me Now - Queen | indizio: Non fermarmi adesso
-I Will Survive - Gloria Gaynor | indizio: Sopravviverò
-Highway to Hell - AC/DC | indizio: Autostrada per l'inferno
-Smells Like Teen Spirit - Nirvana | indizio: Odora di spirito adolescente
-Born in the U.S.A. - Bruce Springsteen | indizio: Nato negli Stati Uniti
-We Will Rock You - Queen | indizio: Ti scuoteremo
-Another Brick in the Wall - Pink Floyd | indizio: Un altro mattone nel muro
-Stairway to Heaven - Led Zeppelin | indizio: Scala per il paradiso
-Sweet Child O' Mine - Guns N' Roses | indizio: Dolce bambina mia
-Girls Just Want to Have Fun - Cyndi Lauper | indizio: Le ragazze vogliono solo divertirsi
-Purple Rain - Prince | indizio: Pioggia viola
-Yellow Submarine - The Beatles | indizio: Sottomarino giallo
-Here Comes the Sun - The Beatles | indizio: Ecco che arriva il sole
-Let It Be - The Beatles | indizio: Lascia che sia
-Imagine - John Lennon | indizio: Immagina
-Shape of You - Ed Sheeran | indizio: La forma di te
-Eye of the Tiger - Survivor | indizio: L'occhio della tigre
-Every Breath You Take - The Police | indizio: Ogni respiro che fai
-Blinding Lights - The Weeknd | indizio: Luci accecanti
-Dancing Queen - ABBA | indizio: Regina del ballo
-Smoke on the Water - Deep Purple | indizio: Fumo sull'acqua
-Black or White - Michael Jackson | indizio: Nero o bianco
-Heroes - David Bowie | indizio: Eroi
-Umbrella - Rihanna | indizio: Ombrello
-Happy - Pharrell Williams | indizio: Felice
-Toxic - Britney Spears | indizio: Tossico`
+  italiana: `
+Grazie dei fiori - Nilla Pizzi
+Vecchio frack - Domenico Modugno
+Tintarella di luna - Mina
+Una lunga storia d'amore - Gino Paoli
+Senza fine - Gino Paoli
+Se telefonando - Mina
+Una carezza in un pugno - Adriano Celentano
+In ginocchio da te - Gianni Morandi
+Fatti mandare dalla mamma - Gianni Morandi
+La bambola - Patty Pravo
+Pensieri e parole - Lucio Battisti
+Acqua azzurra, acqua chiara - Lucio Battisti
+Il mio canto libero - Lucio Battisti
+Fiori rosa fiori di pesco - Lucio Battisti
+Grande grande grande - Mina
+Piazza Grande - Lucio Dalla
+4/3/1943 - Lucio Dalla
+L'anno che verrà - Lucio Dalla
+Questo piccolo grande amore - Claudio Baglioni
+Rimmel - Francesco De Gregori
+Bocca di rosa - Fabrizio De André
+Rumore - Raffaella Carrà
+A far l'amore comincia tu - Raffaella Carrà
+Tanti auguri - Raffaella Carrà
+Margherita - Riccardo Cocciante
+Pazza idea - Patty Pravo
+Ancora tu - Lucio Battisti
+Ti sento - Matia Bazar
+Vacanze romane - Matia Bazar
+Un'estate al mare - Giuni Russo
+Maledetta primavera - Loretta Goggi
+Fotoromanza - Gianna Nannini
+Bello e impossibile - Gianna Nannini
+Siamo solo noi - Vasco Rossi
+Sally - Vasco Rossi
+Strada facendo - Claudio Baglioni
+Perdere l'amore - Massimo Ranieri
+Si può dare di più - Gianni Morandi, Enrico Ruggeri, Umberto Tozzi
+Gli uomini non cambiano - Mia Martini
+Quello che le donne non dicono - Fiorella Mannoia
+Terra promessa - Eros Ramazzotti
+Adesso tu - Eros Ramazzotti
+Balliamo sul mondo - Ligabue
+Ragazzo fortunato - Jovanotti
+L'ombelico del mondo - Jovanotti
+Mi fido di te - Jovanotti
+Occidentali's Karma - Francesco Gabbani
+Fai rumore - Diodato`
 };

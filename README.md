@@ -2,7 +2,7 @@
 
 Gioco musicale a squadre da fare nella stessa stanza. Lo **schermo** (TV o computer) fa da tabellone per il conduttore. I **telefoni** dei giocatori servono solo per prenotarsi: chi preme per primo risponde a voce.
 
-- 10 giochi: canzoni famose, strumentali famose (senza voce), cartoni animati, intro flash, indovina l'anno, sigle TV e film, continua la canzone, indovina il cantante, anni 80 · 90 · 2000, titolo tradotto
+- 10 giochi: canzoni famose, strumentali famose (senza voce), cartoni animati, intro flash, indovina l'anno, sigle TV e film, continua la canzone, indovina il cantante, anni 80 · 90 · 2000, musica italiana
 - Prenotazioni in tempo reale. L'ordine è deciso dal server, quindi è uguale per tutti.
 - Squadre da 2 a 6 con nomi e colori, punteggi, squadra esclusa dopo una risposta sbagliata
 - Karaoke facoltativo dopo ogni brano
@@ -85,7 +85,7 @@ Formato della lista brani, una riga per brano:
 ```
 Titolo - Artista | https://open.spotify.com/track/... | 1983 | indizio: testo da mostrare
 ```
-Dopo il titolo, tutti i campi sono facoltativi. L'indizio compare sullo schermo: serve per «Titolo tradotto» e per i decenni.
+Dopo il titolo, tutti i campi sono facoltativi. L'indizio compare sullo schermo: serve per esempio per i decenni.
 
 ## File
 
