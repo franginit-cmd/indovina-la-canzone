@@ -87,6 +87,10 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 
 In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1 e la squadra è fuori per quel brano.
 
+**Codice fisso e vMix** (pannello «Codice partita e vMix» nello schermo del conduttore):
+- scegli un codice fisso, per esempio `CASA`: resta sempre quello, anche con «Squadre nuove», quindi il link del tabellone non cambia mai;
+- per vMix: input **Web Browser** con il link del tabellone, poi attiva «Cambia input in vMix durante il karaoke» e scrivi il numero o il nome dell'input del karaoke e di quello del tabellone. Al «Sì, karaoke!» il gioco passa all'input del karaoke, e a fine karaoke torna al tabellone. In vMix va attivato Settings → Web Controller (porta 8088).
+
 **Punti**
 - I punteggi li vede solo il conduttore. Sul tabellone ci sono solo i nomi delle squadre e chi ha il jolly attivo: è il conduttore a decidere quando mostrare i punteggi, con il pulsante sopra le squadre (anche a fine partita).
 - Risposta giusta **+1**, con il jolly attivo in quel gioco **+2**.
