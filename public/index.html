@@ -774,15 +774,21 @@ async function sp(path,opt={}){
 async function spDevice(){if(sdk.dev)return sdk.dev;const d=await sp('/me/player/devices');const L=d?.devices||[];const dev=L.find(x=>x.is_active)||L.find(x=>/computer/i.test(x.type))||L[0];
   if(!dev){spSay('Apri Spotify su questo computer (app o open.spotify.com) e riprova.');return null}return dev.id}
 async function spPlay(fromStart){
-  clearTimeout(introT);const cur=curSong();let id=trackId(cur?.u);
+  clearTimeout(introT);spPos=null;const cur=curSong();let id=trackId(cur?.u);
   if(!id&&cur?.t){spSay('Cerco il brano su Spotify…');id=await spFind(cur.t)}
   if(!id){spSay('Non trovo questo brano su Spotify: aggiungi il link nella lista.');return false}
   const dev=await spDevice();if(!dev)return false;
   const ok=await sp('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id],position_ms:0})});
   if(ok){spSay((fromStart?'In riproduzione dall\'inizio':'In riproduzione')+(spLast[id]?' · '+spLast[id]:''));return true}return false;
 }
-async function spResume(){clearTimeout(introT);const ok=await sp('/me/player/play',{method:'PUT'});if(ok)spSay('In riproduzione')}
-async function spPause(){clearTimeout(introT);const ok=await sp('/me/player/pause',{method:'PUT'});if(ok)spSay('In pausa')}
+let spPos=null;
+async function spResume(){clearTimeout(introT);let ok=null;
+  if(spPos&&spPos.id){const q=spPos.dev?'?device_id='+encodeURIComponent(spPos.dev):'';
+    ok=await sp('/me/player/play'+q,{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+spPos.id],position_ms:Math.max(0,spPos.ms|0)})});
+    if(ok){spSay('Riparte da '+Math.floor(spPos.ms/60000)+':'+String(Math.floor(spPos.ms/1000)%60).padStart(2,'0'));return}}
+  ok=await sp('/me/player/play',{method:'PUT'});if(ok)spSay('In riproduzione')}
+async function spPause(){clearTimeout(introT);const ok=await sp('/me/player/pause',{method:'PUT'});if(ok)spSay('In pausa');
+  try{const st=await sp('/me/player');if(st&&st.item&&st.item.id)spPos={id:st.item.id,ms:st.progress_ms||0,dev:st.device&&st.device.id||null}}catch(e){}}
 async function spImport(){
   const pid=($('spPl').value.match(/playlist\/([A-Za-z0-9]+)/)||[])[1];if(!pid){$('spStat').textContent='Incolla il link di una playlist (Condividi → Copia link).';return}
   $('spStat').textContent='Importo…';const out=[];
