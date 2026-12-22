@@ -91,6 +91,13 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1 e la squadra è f
 - scegli un codice fisso, per esempio `CASA`: resta sempre quello, anche con «Squadre nuove», quindi il link del tabellone non cambia mai;
 - per vMix: input **Web Browser** con il link del tabellone, poi attiva «Cambia input in vMix durante il karaoke» e scrivi il numero o il nome dell'input del karaoke e di quello del tabellone. Al «Sì, karaoke!» il gioco passa all'input del karaoke, e a fine karaoke torna al tabellone. In vMix va attivato Settings → Web Controller (porta 8088).
 
+**Extra** (si attivano e disattivano in «Squadre e punti»):
+- **Conto alla rovescia** dopo il «Via!» (30 secondi di partenza, 0 = senza limite): si ferma quando qualcuno si prenota e riparte se la risposta è sbagliata. Se nessuno si prenota in tempo: «Tempo scaduto!», nessun punto.
+- **Effetti sonori sul tabellone**: via, prenotazione, giusto, sbagliato, jolly, ultimi 5 secondi, tempo scaduto, vittoria. Se il browser blocca l'audio, sul tabellone compare «Attiva i suoni».
+- **Pubblico**: chi non gioca sceglie «Non gioco: sono del pubblico» e non può prenotarsi.
+- **Voto al karaoke**: durante il karaoke giocatori (non per la propria squadra) e pubblico votano dal telefono chi ha cantato meglio. I voti non danno punti: valgono per il premio «Migliori cantanti».
+- **Premi della serata** a fine partita: il più veloce a prenotarsi, chi ha dato più risposte giuste e i migliori cantanti. Sul tabellone compaiono insieme alla classifica, quando il conduttore la mostra.
+
 **Punti**
 - I punteggi li vede solo il conduttore. Sul tabellone ci sono solo i nomi delle squadre e chi ha il jolly attivo: è il conduttore a decidere quando mostrare i punteggi, con il pulsante sopra le squadre (anche a fine partita).
 - Risposta giusta **+1**, con il jolly attivo in quel gioco **+2**.
