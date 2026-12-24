@@ -91,6 +91,12 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra pu
 - scegli un codice fisso, per esempio `CASA`: resta sempre quello, anche con «Squadre nuove», quindi il link del tabellone non cambia mai;
 - per vMix: input **Web Browser** con il link del tabellone, poi attiva «Cambia input in vMix durante il karaoke» e scrivi il numero o il nome dell'input del karaoke e di quello del tabellone. Al «Sì, karaoke!» il gioco passa all'input del karaoke, e a fine karaoke torna al tabellone. In vMix va attivato Settings → Web Controller (porta 8088).
 
+**Musica con Spotify collegato:**
+- al «Via!» il brano parte; quando qualcuno si prenota va in pausa e il gioco ricorda il punto esatto;
+- risposta **giusta**: il brano riprende da quel punto e continua finché il conduttore non preme «Brano successivo» o «Karaoke»;
+- risposta **sbagliata**: la musica resta in pausa e il conduttore la fa ripartire con **▶ Riproduci**, dal punto in cui si era fermata (il conto alla rovescia aspetta);
+- «Brano successivo» **sfuma** la musica in 5 secondi, poi la mette in pausa e riporta il volume com'era.
+
 **Extra** (si attivano e disattivano in «Squadre e punti»):
 - **Conto alla rovescia** dopo il «Via!» (30 secondi di partenza, 0 = senza limite): si ferma quando qualcuno si prenota e riparte se la risposta è sbagliata. Se nessuno si prenota in tempo: «Tempo scaduto!», nessun punto.
 - **Effetti sonori sul tabellone**: via, prenotazione, giusto, sbagliato, jolly, ultimi 5 secondi, tempo scaduto, vittoria. Se il browser blocca l'audio, sul tabellone compare «Attiva i suoni».

@@ -538,7 +538,8 @@ function renderHost(){
     else{$('hBig').textContent='Prenotatevi!';$('hSub').textContent=S.lw!=null&&S.stage!=='spareggio'&&S.teams[S.lw]?'Sbagliato: '+(S.stage==='gioco'?'−1 a ':'')+S.teams[S.lw].n+'. Tutti possono prenotarsi di nuovo':S.lock.length?'Squadre escluse: '+S.lock.map(t=>S.teams[t].n).join(', '):'Il primo che preme risponde'}}
   else if(S.ph==='buzz'&&first){st.style.background=col(S.teams[first.team].c);st.style.color='#1b1412';$('hBig').textContent=S.teams[first.team].n;$('hSub').textContent=first.nick+(m.id==='continua'?' si è prenotato: canta come continua!':' si è prenotato: ferma la musica e ascolta la risposta!')+(S.stage==='gioco'&&jl(first.team)===1?' · JOLLY: vale doppio':'')}
   else if(S.ph==='rev'){$('hBig').textContent=S.win&&S.win.length?S.win.map(t=>'+'+(S.given?.[t]||0)+' '+S.teams[t].n).join(' · ')+(S.stage==='prova'?' (prova)':''):'Nessun punto';$('hSub').textContent='La risposta era:'}
-  if(S.ph==='open'&&S.timer&&S.tl>0)$('hSub').textContent+=' · tempo: '+S.tl+' s';
+  if(S.ph==='open'&&S.waitPlay)$('hSub').textContent+=' · premi ▶ Riproduci per far ripartire il brano'+(S.timer?' (il tempo è fermo)':'');
+  else if(S.ph==='open'&&S.timer&&S.tl>0)$('hSub').textContent+=' · tempo: '+S.tl+' s';
   if(S.ph==='rev'&&S.timeUp)$('hBig').textContent='Tempo scaduto!';
   $('hAns').hidden=S.ph!=='rev';$('hAns').textContent=S.ans;
   spHookRender();
@@ -568,14 +569,14 @@ function awLines(a,teams){const tn=t=>teams[t]?teams[t].n:'';const o=[];
   if(a.fast)o.push(['Il più veloce',a.fast.nick+' ('+tn(a.fast.team)+') · '+a.fast.n+(a.fast.n===1?' volta primo a prenotarsi':' volte primo a prenotarsi')]);
   if(a.best)o.push(['Più risposte giuste',a.best.nick+' ('+tn(a.best.team)+') · '+a.best.n]);
   if(a.sing)o.push(['Migliori cantanti',tn(a.sing.team)+' · '+a.sing.n+(a.sing.n===1?' voto':' voti')]);return o}
-setInterval(()=>{if(!S||!(S.stage==='gioco'||S.stage==='prova'||S.stage==='spareggio'))return;if(S.ph!=='open'||!S.timer||!(S.tl>0))return;
+setInterval(()=>{if(!S||!(S.stage==='gioco'||S.stage==='prova'||S.stage==='spareggio'))return;if(S.ph!=='open'||!S.timer||!(S.tl>0)||S.waitPlay)return;
   S.tl--;if(S.tl<=0){S.timeUp=true;S.win=[];if(spOn())spPause();setPh('rev')}else{renderHost();pub()}},1000);
 $('tSec').addEventListener('change',()=>{S.timer=Math.max(0,Math.min(120,Math.round(Number($('tSec').value)||0)));save();renderHost()});
 $('sfxOn').addEventListener('change',()=>{S.sfx=$('sfxOn').checked;save();pub()});
 $('votOn').addEventListener('change',()=>{S.vote=$('votOn').checked;save();pub()});
 function setPh(ph){S.ph=ph;renderHost();pub();save()}
 function award(teams){S.win=teams;S.given={};for(const t of teams){const v=S.stage==='gioco'&&jl(t)===1?2:1;if(S.stage==='gioco')S.scores[t]=(S.scores[t]||0)+v;S.given[t]=v}}
-function resetRound(){tallyKar();S.lw=null;S.tl=0;S.timeUp=false;S.r++;S.q=[];S.lock=[];S.guess={};S.win=null;S.given=null;S.kar=null;S.kb=0}
+function resetRound(){tallyKar();S.lw=null;S.waitPlay=false;S.tl=0;S.timeUp=false;S.r++;S.q=[];S.lock=[];S.guess={};S.win=null;S.given=null;S.kar=null;S.kb=0}
 $('hModes').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b||b.dataset.m===S.mode)return;save();S.mode=b.dataset.m;if(S.stage==='gioco'&&S.mStarted){S.manche++;S.mStarted=false}loadList();resetRound();setPh('wait')};
 $('bOpen').onclick=()=>{S.q=[];S.guess={};S.tl=S.timer||0;S.timeUp=false;if(S.stage==='gioco')S.mStarted=true;setPh('open')};
 $('bOk').onclick=()=>{const f=S.q[0];if(!f)return;if(S.stage==='gioco')stat(f).right++;if(S.stage==='spareggio'){S.champ=f.team;S.win=[f.team];S.given={};if(!S.sfx)ding();setPh('rev');return}award([f.team]);setPh('rev')};
@@ -778,15 +779,25 @@ async function sp(path,opt={}){
 async function spDevice(){if(sdk.dev)return sdk.dev;const d=await sp('/me/player/devices');const L=d?.devices||[];const dev=L.find(x=>x.is_active)||L.find(x=>/computer/i.test(x.type))||L[0];
   if(!dev){spSay('Apri Spotify su questo computer (app o open.spotify.com) e riprova.');return null}return dev.id}
 async function spPlay(fromStart){
-  clearTimeout(introT);spPos=null;const cur=curSong();let id=trackId(cur?.u);
+  clearTimeout(introT);await fadeCancel();spPos=null;const cur=curSong();let id=trackId(cur?.u);
   if(!id&&cur?.t){spSay('Cerco il brano su Spotify…');id=await spFind(cur.t)}
   if(!id){spSay('Non trovo questo brano su Spotify: aggiungi il link nella lista.');return false}
   const dev=await spDevice();if(!dev)return false;
   const ok=await sp('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id],position_ms:0})});
   if(ok){spSay((fromStart?'In riproduzione dall\'inizio':'In riproduzione')+(spLast[id]?' · '+spLast[id]:''));return true}return false;
 }
-let spPos=null;
-async function spResume(){clearTimeout(introT);let ok=null;
+let spPos=null,fadeTok=0,fadeV0=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function fadeCancel(){if(fadeV0!=null){fadeTok++;const v=fadeV0;fadeV0=null;await sp('/me/player/volume?volume_percent='+v,{method:'PUT'})}}
+async function spFadeOut(ms){const tok=++fadeTok;const st=await sp('/me/player');
+  if(!st||!st.is_playing){await spPause();return}
+  const v0=st.device&&Number.isFinite(st.device.volume_percent)?st.device.volume_percent:null;
+  if(v0==null||st.device.supports_volume===false){await spPause();return}
+  fadeV0=v0;spSay('Sfumo il brano…');
+  for(let i=1;i<=10;i++){await sleep(ms/10);if(tok!==fadeTok)return;await sp('/me/player/volume?volume_percent='+Math.round(v0*(1-i/10)),{method:'PUT'})}
+  if(tok!==fadeTok)return;await spPause();if(tok!==fadeTok)return;
+  fadeV0=null;await sp('/me/player/volume?volume_percent='+v0,{method:'PUT'});spSay('Brano sfumato e in pausa')}
+async function spResume(){clearTimeout(introT);await fadeCancel();let ok=null;
   if(spPos&&spPos.id){const q=spPos.dev?'?device_id='+encodeURIComponent(spPos.dev):'';
     ok=await sp('/me/player/play'+q,{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+spPos.id],position_ms:Math.max(0,spPos.ms|0)})});
     if(ok){spSay('Riparte da '+Math.floor(spPos.ms/60000)+':'+String(Math.floor(spPos.ms/1000)%60).padStart(2,'0'));return}}
@@ -866,7 +877,7 @@ $('spIn').addEventListener('change',()=>{store.set('spin',$('spIn').checked);if(
 $('spLogin').onclick=spLogin;
 $('spOut').onclick=()=>{sdkFail('');sdk.state='off';spTok=null;store.set('sptok',null);spRender();sdkRender()};
 $('spImport').onclick=spImport;
-$('spPlayB').onclick=()=>spResume();
+$('spPlayB').onclick=()=>{if(S&&S.waitPlay){S.waitPlay=false;renderHost();pub()}spResume()};
 $('spPauseB').onclick=()=>spPause();
 $('spRestart').onclick=()=>spPlay(true);
 /* automatismi legati al gioco */
@@ -874,8 +885,9 @@ function spHookRender(){const m=MI(S.mode),cur=curSong();$('hSpot').hidden=!(spO
   if(spOn()&&S.ph==='wait'&&!m.audio)$('hSub').textContent=cur&&trackId(cur.u)?'Premi «Via!»: il brano parte da solo':'Questo brano non ha un link Spotify: fallo partire tu, poi premi «Via!»'}
 $('bOpen').addEventListener('click',async()=>{const m=MI(S.mode);if(!spOn()||m.audio)return;
   if(await spPlay(false)&&m.id==='intro')introT=setTimeout(()=>{spPause();spSay('Intro finita: 5 secondi')},5000)});
-$('bKo').addEventListener('click',()=>{if(spOn()&&S.ph==='open'&&!MI(S.mode).audio&&MI(S.mode).id!=='intro')spResume()});
-$('bNext').addEventListener('click',()=>{if(spOn())spPause()});
+$('bKo').addEventListener('click',()=>{if(spOn()&&S.ph==='open'&&MI(S.mode).id!=='intro'){S.waitPlay=true;renderHost();pub();spSay('Premi ▶ Riproduci quando vuoi far ripartire il brano')}});
+$('bOk').addEventListener('click',()=>{if(spOn()&&S.ph==='rev'&&MI(S.mode).id!=='intro')spResume()});
+$('bNext').addEventListener('click',()=>{if(spOn())spFadeOut(5000)});
 $('kYes').addEventListener('click',()=>{if(spOn()&&!MI(S.mode).audio)spPlay(true)});
 spRender();
 
