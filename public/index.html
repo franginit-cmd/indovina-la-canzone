@@ -134,7 +134,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
   <div class="bar">
     <h2>Indovina la canzone</h2>
     <div class="code"><span>Codice partita</span><b id="hCode">----</b></div>
-    <span class="code"><button id="bNew" style="background:#3a302b;color:#fff6e6">Nuova partita</button><button id="openBoard" style="background:var(--sun);color:#1b1412">Apri il tabellone ↗</button><span class="conn" id="hConn">Collegamento…</span></span>
+    <span class="code"><button id="bRank" style="background:#3a302b;color:#fff6e6">Mostra classifica</button><button id="bNew" style="background:#3a302b;color:#fff6e6">Nuova partita</button><button id="openBoard" style="background:var(--sun);color:#1b1412">Apri il tabellone ↗</button><span class="conn" id="hConn">Collegamento…</span></span>
   </div>
   <nav class="modes" id="hModes" aria-label="Tipo di gioco"></nav>
   <div class="stagebox" id="nmBox" hidden style="max-width:1208px;margin:16px auto 0">
@@ -192,7 +192,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
             <li>Con Spotify collegato il brano riparte da solo dall'inizio; se no, fallo ripartire tu.</li>
           </ol>
           <p id="kVotes" style="margin:8px 0 0;color:#b6a69a;font-size:15px"></p>
-          <div class="ctrls" style="margin-top:8px"><button id="kSkip">Prossima squadra</button></div>
+          <div class="ctrls" style="margin-top:8px"><button id="kSkip">Prossima squadra</button><button id="kShow" hidden>Mostra i voti ora</button></div>
           <div class="ctrls" style="margin-top:12px"><button class="no" id="kEnd">Fine karaoke, brano successivo</button></div>
         </div>
       </div>
@@ -472,6 +472,7 @@ function idx(){const n=list().length;return Math.min(S.idxs[S.mode]||0,Math.max(
 function pub(){if(!gr||!S)return;const m=MI(S.mode);
   gr.presence({h:{teams:S.teams,ph:S.ph,r:S.r,mode:m.n,anno:m.anno?1:0,first:S.q[0]||null,lock:S.lock,ans:S.ph==='rev'?S.ans:null,kar:S.ph==='rev'&&S.kar===1?1:0,
     sc:S.showSc?S.scores:null,show:S.showSc?1:0,i:idx(),n:list().length,hint:(curSong()||{}).h||'',q:S.q.slice(0,8).map(x=>({nick:x.nick,team:x.team})),win:S.win||null,given:S.given||null,
+    kres:kRes(),kn:S.kar===1&&S.kt&&S.kt.done?[Object.keys(S.kv||{}).length,kElig()]:null,rk:S.rankOn?rank().map(x=>[x.k,x.s]):null,
     kt:S.ph==='rev'&&S.kar===1&&S.kt?{cur:S.kt.done?null:S.kt.order[S.kt.i],next:S.kt.done?null:(S.kt.order[S.kt.i+1]??null),left:S.kt.left,done:S.kt.done?1:0,ord:S.kt.order}:null,
     dl:S.ph==='open'&&S.dl>0?S.dl:null,lw:S.ph==='open'&&S.lw!=null?S.lw:null,ko:S.ko||0,tl:S.ph==='open'&&S.timer?S.tl:null,tu:S.timeUp?1:0,sfx:S.sfx?1:0,kv:S.ph==='rev'&&S.kar===1&&S.vote&&(!S.kt||S.kt.done)?S.r:null,aw:S.stage==='fine'?awards():null,
     gid:S.gid,rules:S.ph==='wait'&&(S.stage==='gioco'||S.stage==='prova')?rulesOf(MI(S.mode)):null,
@@ -556,7 +557,9 @@ function renderHost(){
   renderInfo(cur);
   if(document.activeElement!==$('tSec'))$('tSec').value=S.timer;if(document.activeElement!==$('dSec'))$('dSec').value=S.cdelay;if(document.activeElement!==$('kSec'))$('kSec').value=S.ksec;if(document.activeElement!==$('cStart'))$('cStart').value=S.cstart;
   $('bNow').hidden=!(S.ph==='open'&&S.dl>0);$('sfxOn').checked=!!S.sfx;$('votOn').checked=!!S.vote;
-  {const vc={};for(const t of Object.values(S.kv||{}))vc[t]=(vc[t]||0)+1;$('kVotes').textContent=S.vote?'Voti del pubblico: '+(Object.keys(vc).length?Object.entries(vc).map(([t,n])=>(S.teams[t]?.n||'')+' '+n).join(' · '):'nessuno ancora'):''}
+  $('bRank').textContent=S.rankOn?'Nascondi classifica':'Mostra classifica';$('bRank').style.background=S.rankOn?'var(--sun)':'#3a302b';$('bRank').style.color=S.rankOn?'#1b1412':'#fff6e6';
+  $('kShow').hidden=!(S.kar===1&&S.kt&&S.kt.done&&S.vote&&!kRes());
+  {const vc={};for(const t of Object.values(S.kv||{}))vc[t]=(vc[t]||0)+1;$('kVotes').textContent=S.vote?(S.kt&&S.kt.done?'Hanno votato '+Object.keys(S.kv||{}).length+' su '+kElig()+' · ':'')+'Voti: '+(Object.keys(vc).length?Object.entries(vc).map(([t,n])=>(S.teams[t]?.n||'')+' '+n).join(' · '):'nessuno ancora'):''}
   $('boardUrl').textContent=location.origin+'/?c='+S.code+'&vmix=1#tabellone';if(document.activeElement!==$('fixCode'))$('fixCode').value=S.code;
   $('hLeft').textContent=spg?'':L.length?`Brano ${i+1} di ${L.length}`:(m.audio?'Carica i file audio qui accanto':'Aggiungi i brani qui accanto');
   $('hHint').hidden=!(cur&&cur.h);$('hHint').textContent=cur&&cur.h?cur.h:'';
@@ -613,7 +616,12 @@ $('sfxOn').addEventListener('change',()=>{S.sfx=$('sfxOn').checked;save();pub()}
 $('votOn').addEventListener('change',()=>{S.vote=$('votOn').checked;save();pub()});
 function setPh(ph){S.ph=ph;renderHost();pub();save()}
 function award(teams){S.win=teams;S.given={};for(const t of teams){const v=S.stage==='gioco'&&jl(t)===1?2:1;if(S.stage==='gioco')S.scores[t]=(S.scores[t]||0)+v;S.given[t]=v}}
-function resetRound(){tallyKar();S.kt=null;S.dl=0;S.lw=null;S.waitPlay=false;S.tl=0;S.timeUp=false;S.r++;S.q=[];S.lock=[];S.guess={};S.win=null;S.given=null;S.kar=null;S.kb=0}
+function kElig(){const ord=S.kt?S.kt.order:[];let n=0;if(gr)for(const p of gr.peers()){const pr=p.presence&&p.presence.p;if(!pr)continue;
+  if(pr.team===-1)n++;else{const t=tm(pr.team);if(t>=0&&ord.some(o=>o!==t))n++}}return n}
+function kRes(){if(!(S.kar===1&&S.kt&&S.kt.done&&S.vote))return null;const nv=Object.keys(S.kv||{}).length,ne=kElig(),all=ne>0&&nv>=ne;
+  if(!all&&!S.kshow)return null;const vc={};for(const t of S.kt.order)vc[t]=0;for(const t of Object.values(S.kv||{}))vc[t]=(vc[t]||0)+1;
+  return Object.entries(vc).map(([t,n])=>[+t,n]).sort((a,b)=>b[1]-a[1])}
+function resetRound(){tallyKar();S.kshow=false;S.kt=null;S.dl=0;S.lw=null;S.waitPlay=false;S.tl=0;S.timeUp=false;S.r++;S.q=[];S.lock=[];S.guess={};S.win=null;S.given=null;S.kar=null;S.kb=0}
 $('hModes').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b||b.dataset.m===S.mode)return;save();S.mode=b.dataset.m;if(S.stage==='gioco'&&S.mStarted){S.manche++;S.mStarted=false}loadList();resetRound();setPh('wait')};
 $('bOpen').onclick=()=>{S.q=[];S.guess={};S.dl=MI(S.mode).dl&&S.stage!=='spareggio'?(S.cdelay||0):0;S.tl=S.timer||0;S.timeUp=false;if(S.stage==='gioco'){S.mStarted=true;S.played=S.played||{};S.played[S.mode]=1}setPh('open')};
 $('bOk').onclick=()=>{const f=S.q[0];if(!f)return;if(S.stage==='gioco')stat(f).right++;if(S.stage==='spareggio'){S.champ=f.team;S.win=[f.team];S.given={};if(!S.sfx)ding();setPh('rev');return}award([f.team]);setPh('rev')};
@@ -631,6 +639,8 @@ $('kYes').onclick=()=>{S.kar=1;const first=Array.isArray(S.win)&&S.win.length?S.
   S.kt={order,i:0,left:S.ksec||40,done:false};renderHost();pub();save()};
 function ktNext(){if(!S||!S.kt||S.kt.done)return;S.kt.i++;S.kt.left=S.ksec||40;if(S.kt.i>=S.kt.order.length){S.kt.done=true;if(spOn())spFadeOut(5000)}renderHost();pub();save()}
 $('kSkip').onclick=ktNext;
+$('kShow').onclick=()=>{S.kshow=true;renderHost();pub()};
+$('bRank').onclick=()=>{S.rankOn=!S.rankOn;renderHost();pub();save()};
 setInterval(()=>{if(!S||S.kar!==1||!S.kt||S.kt.done||S.ph!=='rev')return;S.kt.left--;if(S.kt.left<=0)ktNext();else{renderHost();pub()}},1000);
 $('kNo').onclick=()=>$('bNext').click();
 $('kEnd').onclick=()=>$('bNext').click();
@@ -930,7 +940,7 @@ $('bNow').onclick=()=>{if(S&&S.dl>0){S.dl=0;delayEnd();renderHost();pub()}};
 function delayEnd(){if(spOn()&&MI(S.mode).dl)spPause()}$('bPa').onclick=()=>$('spPauseB').click();
 addEventListener('resize',()=>{if(S&&!$('host').hidden){$('bPl').hidden=$('bPa').hidden=!spOn()||window.innerWidth>860}});
 document.addEventListener('keydown',e=>{if($('host').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
-  const map={a:'bNow',' ':$('bOpen').disabled&&!$('bNow').hidden?'bNow':'bOpen',g:'bOk',s:'bKo',r:'bReveal',n:'bNext',k:'kYes',p:'bPl',o:'bPa'};const id=map[e.key.toLowerCase()];if(!id)return;const b=$(id);
+  const map={c:'bRank',a:'bNow',' ':$('bOpen').disabled&&!$('bNow').hidden?'bNow':'bOpen',g:'bOk',s:'bKo',r:'bReveal',n:'bNext',k:'kYes',p:'bPl',o:'bPa'};const id=map[e.key.toLowerCase()];if(!id)return;const b=$(id);
   if(!b||b.disabled||(id!=='bPl'&&id!=='bPa'&&b.offsetParent===null)||((id==='bPl'||id==='bPa')&&!spOn()))return;e.preventDefault();b.click()});
 $('spPlayB').onclick=()=>{if(S&&S.waitPlay){S.waitPlay=false;renderHost();pub()}spResume()};
 $('spPauseB').onclick=()=>spPause();
@@ -955,6 +965,7 @@ document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)
 $('bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 function startBoard(){const c=(new URLSearchParams(location.search).get('c')||store.get('bcode','')).toUpperCase();$('bCode').value=c;if(/^[A-Z0-9]{4}$/.test(c))boardJoin(c)}
 $('bIn').onclick=()=>{const c=$('bCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){$('bHintJoin').textContent='Il codice ha 4 caratteri: lo vedi sullo schermo del conduttore.';return}boardJoin(c)};
+const VMIX=new URLSearchParams(location.search).has('vmix');
 let bCodeCur='',bPrev=null,bAc=null;
 function bCtx(){try{bAc=bAc||new (window.AudioContext||window.webkitAudioContext)();if(bAc.state==='suspended')bAc.resume();}catch(e){}return bAc}
 function tone(f,t0,d,type,vol){const a=bAc;if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,a.currentTime+t0);
@@ -969,7 +980,8 @@ function snd(n){if(!bAc||bAc.state!=='running')return;
   else if(n==='timeup'){tone(220,0,.6,'sawtooth',.15);tone(165,.3,.8,'sawtooth',.15)}
   else if(n==='win'){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.14,i===5?.6:.2))}}
 function bSounds(a,h){if(!h||!h.sfx||!a)return;const la=Array.isArray(a.lock)?a.lock.length:0,lh=Array.isArray(h.lock)?h.lock.length:0;
-  if(a.kt&&h.kt&&(a.kt.cur!==h.kt.cur||(!a.kt.done&&h.kt.done)))snd(h.kt.done?'win':'go');
+  if(a.kt&&h.kt&&(a.kt.cur!==h.kt.cur||(!a.kt.done&&h.kt.done)))snd(h.kt.done?'go':'go');
+  if(!Array.isArray(a.kres)&&Array.isArray(h.kres))snd('win');
   if(a.ph==='wait'&&h.ph==='open')snd('go');
   else if(lh>la||(+h.ko||0)>(+a.ko||0))snd('wrong');
   else if(a.ph!=='buzz'&&h.ph==='buzz')snd('buzz');
@@ -987,7 +999,7 @@ async function boardJoin(c){store.set('bcode',c);bCodeCur=c;
   gb.onConnection(on=>{if(!on)$('bSub').textContent='Ricollegamento…'});}
 function renderBoard(h){
   $('bGRules').hidden=true;$('bTimer').hidden=true;$('bAw').hidden=true;
-  if(h&&h.sfx&&!bAc)bCtx();$('bSnd').hidden=!(h&&h.sfx)||!!(bAc&&bAc.state==='running');
+  if(h&&h.sfx&&!bAc)bCtx();$('bSnd').hidden=VMIX||!(h&&h.sfx)||!!(bAc&&bAc.state==='running');
   try{bSounds(bPrev,h)}catch(e){}bPrev=h;
   const main=$('bMain');main.style.background='';main.style.color='';
   if(!h){$('bQr').hidden=true;$('bBig').textContent='In attesa del conduttore…';$('bSub').textContent='';$('bQueue').innerHTML='';$('bHint').hidden=true;$('bScores').hidden=true;return}
@@ -1000,6 +1012,9 @@ function renderBoard(h){
   $('bScores').innerHTML=teams.map((t,k)=>`<div class="${lock.includes(k)?'out':''}" style="background:${col(t.c)}"><span>${esc(t.n)}${jlv[k]===1?'<i>JOLLY ×2</i>':jlv[k]===2?'<i class="used">jolly usato</i>':''}</span>${h.show?`<b>${+sc[k]||0}</b>`:''}</div>`).join('');
   $('bScores').hidden=!teams.length||stg==='lobby'||stg==='regole'||stg==='nomi';
   $('bQr').hidden=stg!=='lobby';if(stg==='lobby'&&$('bQr').dataset.c!==bCodeCur){$('bQr').innerHTML=qrSvg(joinUrl(bCodeCur));$('bQr').dataset.c=bCodeCur}
+  if(Array.isArray(h.rk)){$('bMode').textContent='Classifica';$('bLeft').textContent='';$('bHint').hidden=true;$('bGRules').hidden=true;$('bRules').hidden=true;$('bQr').hidden=true;$('bScores').hidden=true;
+    $('bBig').textContent='Classifica';$('bSub').textContent='';
+    $('bQueue').innerHTML=h.rk.map(([k,p],i)=>teams[k]?`<span style="background:${col(teams[k].c)};font-size:clamp(20px,2.8vw,44px);padding:12px 26px;display:block;width:min(80vw,900px);text-align:left">${i+1}. ${esc(teams[k].n)}<b style="float:right">${+p||0}</b></span>`:'').join('');return}
   if(stg!=='gioco'&&stg!=='prova'&&stg!=='spareggio'){let big='',sub='',qh='';
     if(stg==='lobby'){const c=Array.isArray(h.cnt)?h.cnt:[];big=$('bCodeShow').textContent.replace(/.*codice /,'');sub='Inquadra il QR code col telefono, oppure apri '+String(h.url||location.host)+' → Telefono → codice';qh=teams.map((t,k)=>`<span style="background:${col(t.c)}">${esc(t.n)} · ${+c[k]||0}</span>`).join('')}
     else if(stg==='nomi'){const c=Array.isArray(h.cnt)?h.cnt:[];big='Che nome date alla squadra?';sub='Scrivetelo dal telefono e premete «Salva il nome»';qh=teams.map((t,k)=>`<span style="background:${col(t.c)};font-size:clamp(18px,2.4vw,36px);padding:10px 22px">${esc(t.n)} · ${+c[k]||0}</span>`).join('')}
@@ -1012,7 +1027,7 @@ function renderBoard(h){
     $('bBig').textContent=big;$('bSub').textContent=sub;$('bQueue').innerHTML=qh;return}
   const rl=Array.isArray(h.rules)?h.rules.slice(0,6):null;
   if(rl&&h.ph==='wait'&&(stg==='gioco'||stg==='prova')){$('bGRules').hidden=false;$('bGRules').innerHTML=rl.map(r=>`<li>${esc(r)}</li>`).join('')}
-  const f=h.first,q=Array.isArray(h.q)?h.q:[];let big='Pronti?',sub='Tra poco parte il brano';
+  let kq='';const f=h.first,q=Array.isArray(h.q)?h.q:[];let big='Pronti?',sub='Tra poco parte il brano';
   if(h.ph==='open'&&h.dl!=null){$('bTimer').hidden=false;$('bTimer').textContent=String(+h.dl||0)}
   else if(h.ph==='open'&&h.tl!=null&&(stg==='gioco'||stg==='prova'||stg==='spareggio')){$('bTimer').hidden=false;$('bTimer').textContent=String(+h.tl||0)}
   if(h.ph==='open'&&h.dl!=null){big='Ascoltate…';sub='Prenotazioni tra '+h.dl+' secondi'}
@@ -1020,12 +1035,16 @@ function renderBoard(h){
   else if(h.ph==='buzz'&&f&&teams[f.team]){big=teams[f.team].n;sub=String(f.nick||'')+' risponde!'+(stg==='gioco'&&jlv[f.team]===1?' · JOLLY ×2':'');main.style.background=col(teams[f.team].c);main.style.color='#1b1412'}
   else if(h.ph==='rev'&&stg==='spareggio'){big=String(h.ans||'');if(h.champ!=null&&teams[h.champ]){sub='Vince '+teams[h.champ].n+'!';main.style.background=col(teams[h.champ].c);main.style.color='#1b1412'}else sub='Nessuno ha indovinato: si passa a un altro brano'}
   else if(h.ph==='rev'&&h.kar&&h.kt){const k=h.kt,tn=i=>teams[i]?teams[i].n:'';
-    if(k.done){big='Fine karaoke!';sub=h.kv!=null?'Votate dal telefono chi ha cantato meglio':'Bravissimi!'}
+    if(k.done&&Array.isArray(h.kres)){const r=h.kres,top=r[0]?r[0][1]:0,w=r.filter(x=>x[1]===top&&top>0).map(x=>tn(x[0]));
+      big=w.length===1?'Migliori cantanti: '+w[0]+'!':w.length>1?'Pari: '+w.join(' e ')+'!':'Nessun voto';sub='Voti per chi ha cantato meglio';
+      if(w.length===1&&teams[r[0][0]]){main.style.background=col(teams[r[0][0]].c);main.style.color='#1b1412'}
+      kq=r.map(([t,n])=>`<span style="background:${col(teams[t]?.c)};font-size:clamp(16px,2vw,30px);padding:8px 18px">${esc(tn(t))} · ${n} ${n===1?'voto':'voti'}</span>`).join('')}
+    else if(k.done){big='Fine karaoke!';sub=h.kv!=null?'Votate dal telefono chi ha cantato meglio'+(Array.isArray(h.kn)?' · hanno votato '+h.kn[0]+' su '+h.kn[1]:''):'Bravissimi!'}
     else{big='Canta: '+tn(k.cur);sub=(k.next!=null?'Preparatevi: '+tn(k.next):'Ultima squadra!')+'';
       if(teams[k.cur]){main.style.background=col(teams[k.cur].c);main.style.color='#1b1412'}$('bTimer').hidden=false;$('bTimer').textContent=String(+k.left||0)}}
   else if(h.ph==='rev'){big=String(h.ans||'');const w=Array.isArray(h.win)?h.win:[];sub=h.kar?'Karaoke! Tutti a cantare'+(h.kv!=null?' · votate dal telefono chi canta meglio':''):h.tu?'Tempo scaduto!':w.length?w.map(t=>'+'+(h.given?.[t]||'')+' '+(teams[t]?.n||'')).join(' · '):'Nessun punto'}
   $('bBig').textContent=big;$('bSub').textContent=sub;
-  $('bQueue').innerHTML=h.ph==='buzz'?q.slice(1).map((x,k)=>`<span style="background:${col(teams[x.team]?.c)}">${k+2}. ${esc(x.nick)}</span>`).join(''):'';
+  $('bQueue').innerHTML=kq||(h.ph==='buzz'?q.slice(1).map((x,k)=>`<span style="background:${col(teams[x.team]?.c)}">${k+2}. ${esc(x.nick)}</span>`).join(''):'');
 }
 
 /* ================= avvio ================= */

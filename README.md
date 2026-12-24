@@ -103,12 +103,14 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra pu
 
 **Continua la canzone:** al «Via!» si sentono solo 10 secondi del brano, poi la musica si ferma da sola e si aprono le prenotazioni: chi si prenota canta come continua (i secondi si cambiano in «Squadre e punti»; «Apri ora» o il tasto A ferma subito e apre le prenotazioni). In questo gioco i brani partono da **0:30** (si cambia in «Squadre e punti»), così si salta l'introduzione. Per un singolo brano puoi indicare un altro punto, per esempio `Gloria - Umberto Tozzi | da 0:45` (vale anche negli altri giochi). Il karaoke riparte comunque dall'inizio.
 
+**Classifica**: il pulsante **Mostra classifica** in alto (o tasto **C**) mette sul tabellone la classifica a schermo intero in qualsiasi momento; ripremilo per tornare al gioco.
+
 **Extra** (si attivano e disattivano in «Squadre e punti»):
 - **Conto alla rovescia** dopo il «Via!» (30 secondi di partenza, 0 = senza limite): si ferma quando qualcuno si prenota e riparte se la risposta è sbagliata. Se nessuno si prenota in tempo: «Tempo scaduto!», nessun punto.
 - **Effetti sonori sul tabellone**: via, prenotazione, giusto, sbagliato, jolly, ultimi 5 secondi, tempo scaduto, vittoria. Se il browser blocca l'audio, sul tabellone compare «Attiva i suoni».
 - **Pubblico**: chi non gioca sceglie «Non gioco: sono del pubblico» e non può prenotarsi.
 - **Karaoke a turni**: con «Sì, karaoke!» le squadre cantano a turno, 40 secondi ciascuna (si cambia in «Squadre e punti»). Prima canta la squadra che ha indovinato, poi le altre che hanno giocatori collegati. Il tabellone mostra «Canta: …» con il conto alla rovescia e «Preparatevi: …» per la successiva; «Prossima squadra» passa subito alla successiva. Alla fine la musica sfuma.
-- **Voto al karaoke**: solo alla fine del karaoke. Giocatori (non per la propria squadra) e pubblico scelgono dal telefono la squadra che ha cantato meglio, confermano con un secondo tocco e il voto non si può più cambiare. I voti non danno punti: valgono per il premio «Migliori cantanti».
+- **Voto al karaoke**: solo alla fine del karaoke. Giocatori (non per la propria squadra) e pubblico scelgono dal telefono la squadra che ha cantato meglio, confermano con un secondo tocco e il voto non si può più cambiare. Quando hanno votato tutti, il tabellone mostra da solo il risultato (il conduttore può mostrarlo prima con «Mostra i voti ora»). I voti non danno punti: valgono per il premio «Migliori cantanti».
 - **Premi della serata** a fine partita: il più veloce a prenotarsi, chi ha dato più risposte giuste e i migliori cantanti. Sul tabellone compaiono insieme alla classifica, quando il conduttore la mostra.
 
 **Punti**
