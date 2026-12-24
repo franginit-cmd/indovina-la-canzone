@@ -89,7 +89,7 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra pu
 
 **Codice fisso e vMix** (pannello «Codice partita e vMix» nello schermo del conduttore):
 - scegli un codice fisso, per esempio `CASA`: resta sempre quello, anche con «Squadre nuove», quindi il link del tabellone non cambia mai;
-- per vMix: input **Web Browser** con il link del tabellone, poi attiva «Cambia input in vMix durante il karaoke» e scrivi il numero o il nome dell'input del karaoke e di quello del tabellone. Al «Sì, karaoke!» il gioco passa all'input del karaoke, e a fine karaoke torna al tabellone. In vMix va attivato Settings → Web Controller (porta 8088).
+- per vMix: input **Web Browser** con il link del tabellone (quello del pannello finisce con `&vmix=1#tabellone`, così il pulsante «Schermo intero» non compare mai), poi attiva «Cambia input in vMix durante il karaoke» e scrivi il numero o il nome dell'input del karaoke e di quello del tabellone. Al «Sì, karaoke!» il gioco passa all'input del karaoke, e a fine karaoke torna al tabellone. In vMix va attivato Settings → Web Controller (porta 8088).
 
 **Musica con Spotify collegato:**
 - al «Via!» il brano parte; quando qualcuno si prenota va in pausa e il gioco ricorda il punto esatto;
@@ -100,6 +100,8 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra pu
 **Conduttore con vMix sullo stesso schermo:** se la finestra del conduttore è stretta (metà schermo), la pagina passa alla versione compatta con i pulsanti principali sempre visibili in basso. In alternativa: Ctrl + − in Chrome (67–75%).
 
 **Scorciatoie da tastiera** (schermo del conduttore): Spazio = Via · G = Giusto · S = Sbagliato · R = Mostra risposta · N = Brano successivo · K = Karaoke · P = Riproduci · O = Pausa. Non funzionano mentre stai scrivendo in un campo.
+
+**Continua la canzone:** dopo il «Via!» le prenotazioni si aprono dopo 10 secondi (si cambia in «Squadre e punti»; «Apri ora» o il tasto A le apre subito). Per saltare un'introduzione lunga aggiungi alla riga del brano il punto di partenza, per esempio `Azzurro - Adriano Celentano | da 0:30`: vale in tutti i giochi, il karaoke riparte comunque dall'inizio.
 
 **Extra** (si attivano e disattivano in «Squadre e punti»):
 - **Conto alla rovescia** dopo il «Via!» (30 secondi di partenza, 0 = senza limite): si ferma quando qualcuno si prenota e riparte se la risposta è sbagliata. Se nessuno si prenota in tempo: «Tempo scaduto!», nessun punto.
@@ -125,7 +127,7 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra pu
 
 Formato della lista brani, una riga per brano:
 ```
-Titolo - Artista | https://open.spotify.com/track/... | 1983 | indizio: testo da mostrare
+Titolo - Artista | https://open.spotify.com/track/... | 1983 | da 0:30 | karaoke | indizio: testo da mostrare
 ```
 Dopo il titolo, tutti i campi sono facoltativi. L'indizio compare sullo schermo: serve per esempio per i decenni.
 
