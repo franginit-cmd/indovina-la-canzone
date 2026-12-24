@@ -147,3 +147,9 @@ Dopo il titolo, tutti i campi sono facoltativi. L'indizio compare sullo schermo:
 | `public/index.html` | Il gioco: schermo, telefono, Spotify |
 | `src/index.js` | Il server in tempo reale (Worker + Durable Object) |
 | `wrangler.jsonc` | Configurazione di Cloudflare |
+
+## Tempo per rispondere, classifiche e finale
+
+- **Tempo per rispondere:** chi si prenota ha 10 secondi (impostabili in «Tempo per rispondere dopo la prenotazione», 0 = senza limite). Il conto alla rovescia si vede sul tabellone e nel tuo schermo. A tempo scaduto compare «Tempo scaduto!» e decidi tu se la risposta è giusta o sbagliata.
+- **Classifica ogni due giochi:** quando, dopo due giochi giocati (poi quattro, sei…), scegli il gioco successivo, il tabellone mostra la classifica dall'ultima squadra alla prima. Sparisce da sola al «Via!». Prima dell'ultimo gioco rimasto non compare: puoi mostrarla solo tu con «Mostra classifica» (tasto C).
+- **Finale passo per passo:** con «Fine partita» il tabellone mostra «Fine partita!». Poi premi il pulsante verde (o il tasto F) per svelare, uno alla volta: i più veloci con risposte giuste, i migliori cantanti del karaoke, la classifica dal 4° posto in su, con i punti, fino al 1° posto.
