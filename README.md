@@ -107,7 +107,8 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra pu
 - **Conto alla rovescia** dopo il «Via!» (30 secondi di partenza, 0 = senza limite): si ferma quando qualcuno si prenota e riparte se la risposta è sbagliata. Se nessuno si prenota in tempo: «Tempo scaduto!», nessun punto.
 - **Effetti sonori sul tabellone**: via, prenotazione, giusto, sbagliato, jolly, ultimi 5 secondi, tempo scaduto, vittoria. Se il browser blocca l'audio, sul tabellone compare «Attiva i suoni».
 - **Pubblico**: chi non gioca sceglie «Non gioco: sono del pubblico» e non può prenotarsi.
-- **Voto al karaoke**: durante il karaoke giocatori (non per la propria squadra) e pubblico votano dal telefono chi ha cantato meglio. I voti non danno punti: valgono per il premio «Migliori cantanti».
+- **Karaoke a turni**: con «Sì, karaoke!» le squadre cantano a turno, 40 secondi ciascuna (si cambia in «Squadre e punti»). Prima canta la squadra che ha indovinato, poi le altre che hanno giocatori collegati. Il tabellone mostra «Canta: …» con il conto alla rovescia e «Preparatevi: …» per la successiva; «Prossima squadra» passa subito alla successiva. Alla fine la musica sfuma.
+- **Voto al karaoke**: solo alla fine del karaoke. Giocatori (non per la propria squadra) e pubblico scelgono dal telefono la squadra che ha cantato meglio, confermano con un secondo tocco e il voto non si può più cambiare. I voti non danno punti: valgono per il premio «Migliori cantanti».
 - **Premi della serata** a fine partita: il più veloce a prenotarsi, chi ha dato più risposte giuste e i migliori cantanti. Sul tabellone compaiono insieme alla classifica, quando il conduttore la mostra.
 
 **Punti**
