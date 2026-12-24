@@ -407,7 +407,8 @@ const RG={
  decenni:['Brani degli anni \'80, \'90 e 2000: sul tabellone compare il decennio come indizio.','Chi si prenota deve dire il titolo e il cantante.'],
  italiana:['Solo canzoni italiane, dagli anni \'50 a oggi.','Chi si prenota deve dire il titolo e il cantante.']};
 const PUNTI='Giusta: +1 punto (+2 con il jolly). Sbagliata: −1 punto, ma la squadra può prenotarsi di nuovo.';
-const rulesOf=m=>[...(RG[m.id]||[m.how]).map(r=>m.id==='continua'&&typeof S!=='undefined'&&S?r.replace('10 secondi',(S.cdelay||0)+' secondi'):r),PUNTI];
+const FILA='Potete prenotarvi anche mentre un\'altra squadra risponde: se sbaglia, tocca a voi, e se sbagliate anche voi è −1.';
+const rulesOf=m=>[...(RG[m.id]||[m.how]).map(r=>m.id==='continua'&&typeof S!=='undefined'&&S?r.replace('10 secondi',(S.cdelay||0)+' secondi'):r),...(m.yt?[]:[PUNTI,FILA])];
 const MI=id=>MODES.find(m=>m.id===id)||MODES[0];
 const store={get(k,d){try{const v=localStorage.getItem('igc_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('igc_'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -450,7 +451,7 @@ $('goPlay').onclick=()=>{show('play');startPlay()};
 $('goBoard').onclick=()=>{show('board');startBoard()};
 
 /* ================= CONDUTTORE ================= */
-const RULES=['Collegatevi dal telefono e scegliete la vostra squadra.','Parte un brano: chi preme per primo PRENOTA risponde a voce al conduttore.','Risposta giusta: +1 punto. Risposta sbagliata: −1 punto, ma la squadra può prenotarsi di nuovo sullo stesso brano.','JOLLY: ogni squadra ne ha uno solo per tutta la partita. Ditelo al conduttore prima che inizi un gioco: in quel gioco ogni risposta giusta vale 2 punti (quelle sbagliate sempre −1).','Si comincia con un giro di prova che non conta.','Parità alla fine? Spareggio a brano secco: possono prenotarsi solo le squadre in parità. Chi risponde giusto vince, chi sbaglia lascia la risposta agli altri.'];
+const RULES=['Collegatevi dal telefono e scegliete la vostra squadra.','Parte un brano: chi preme per primo PRENOTA risponde a voce al conduttore.','Potete prenotarvi anche mentre un\'altra squadra risponde: se sbaglia, tocca a voi, e se sbagliate anche voi è −1.','Risposta giusta: +1 punto. Risposta sbagliata: −1 punto, ma la squadra può prenotarsi di nuovo sullo stesso brano.','JOLLY: ogni squadra ne ha uno solo per tutta la partita. Ditelo al conduttore prima che inizi un gioco: in quel gioco ogni risposta giusta vale 2 punti (quelle sbagliate sempre −1).','Si comincia con un giro di prova che non conta.','Parità alla fine? Spareggio a brano secco: possono prenotarsi solo le squadre in parità. Chi risponde giusto vince, chi sbaglia lascia la risposta agli altri.'];
 const setHTML=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
 let S=null,spT=null;const tnSeen={};
 const tm=v=>v==null||v===''?-1:Number(v);
