@@ -68,7 +68,7 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 5. **Partita**: scegli il gioco nella barra arancione (i giochi già fatti in questa partita appaiono oscurati e barrati). Prima del primo «Via!» di ogni gioco puoi assegnare i **jolly** che le squadre ti chiedono a voce («Dai il jolly» accanto al punteggio).
 6. **Fine partita**: classifica. Se le prime sono a pari punti, c'è lo **spareggio**.
 
-**Nuova partita:** pulsante in alto nello schermo del conduttore. «Stesse squadre e giocatori» azzera punti e jolly e riparte dal collegamento; «Squadre nuove» crea un nuovo codice: tabellone e telefoni passano da soli alla nuova partita e i giocatori scelgono di nuovo la squadra.
+**Nuova partita:** pulsante in alto nello schermo del conduttore. «Stesse squadre e giocatori» azzera punti e jolly e riparte dal collegamento; «Squadre nuove» tiene lo stesso codice: i giocatori restano collegati e scelgono di nuovo la squadra.
 
 **Regole dei giochi** (compaiono sul tabellone prima di ogni brano)
 
@@ -88,7 +88,7 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra può prenotarsi di nuovo sullo stesso brano.
 
 **Codice fisso e vMix** (pannello «Codice partita e vMix» nello schermo del conduttore):
-- scegli un codice fisso, per esempio `CASA`: resta sempre quello, anche con «Squadre nuove», quindi il link del tabellone non cambia mai;
+- il codice non cambia mai, nemmeno con «Nuova partita → Squadre nuove». Puoi sceglierne uno tuo, per esempio `CASA`. Salva nei preferiti il **link del conduttore** (`…/?c=CASA#schermo`): aperto da qualsiasi browser o computer, usa sempre quel codice;
 - per vMix: input **Web Browser** con il link del tabellone (quello del pannello finisce con `&vmix=1#tabellone`, così il pulsante «Schermo intero» non compare mai), poi attiva «Cambia input in vMix durante il karaoke» e scrivi il numero o il nome dell'input del karaoke e di quello del tabellone. Al «Sì, karaoke!» il gioco passa all'input del karaoke, e a fine karaoke torna al tabellone. In vMix va attivato Settings → Web Controller (porta 8088).
 
 **Musica con Spotify collegato:**

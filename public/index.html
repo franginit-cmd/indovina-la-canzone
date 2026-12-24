@@ -142,10 +142,10 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
     <p style="margin:0;font-size:17px">Si azzerano punti e jolly e si riparte dal collegamento. I brani e Spotify restano come sono.</p>
     <div class="ctrls">
       <button id="nmSame">Stesse squadre e giocatori</button>
-      <button id="nmNew">Squadre nuove (nuovo codice)</button>
+      <button id="nmNew">Squadre nuove</button>
       <button class="no" id="nmNo">Annulla</button>
     </div>
-    <p class="small" style="color:#b6a69a;margin:0">«Squadre nuove»: tabellone e telefoni passano da soli alla nuova partita e i giocatori scelgono di nuovo la squadra.</p>
+    <p class="small" style="color:#b6a69a;margin:0">«Squadre nuove»: il codice resta lo stesso, i giocatori restano collegati e scelgono di nuovo la squadra.</p>
   </div>
   <div class="stage">
     <div class="board">
@@ -251,7 +251,8 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
         <summary>Codice partita e vMix</summary>
         <label for="fixCode">Codice fisso della partita (4 lettere o numeri)</label>
         <div class="ctrls" style="align-items:center"><input id="fixCode" maxlength="4" autocomplete="off" style="width:120px;text-transform:uppercase;font-weight:700;letter-spacing:.15em"><button id="fixSet">Usa questo codice</button></div>
-        <p class="small" id="fixMsg">Con un codice fisso anche «Squadre nuove» tiene lo stesso codice: il link del tabellone non cambia mai.</p>
+        <p class="small" id="fixMsg">Il codice resta sempre questo, anche con «Nuova partita». Puoi sceglierne uno tuo, per esempio CASA.</p>
+        <p class="small">Link del conduttore (salvalo nei preferiti: apre sempre questa partita con questo codice): <code id="hostUrl"></code> <button id="copyHost" style="min-height:32px;padding:4px 10px">Copia</button></p>
         <p class="small">Link del tabellone (per l'input Web Browser di vMix): <code id="boardUrl"></code> <button id="copyBoard" style="min-height:32px;padding:4px 10px">Copia</button></p>
         <label><input type="checkbox" id="vmOn" style="width:auto;margin-right:8px">Cambia input in vMix durante il karaoke</label>
         <label for="vmHost">Indirizzo di vMix</label><input id="vmHost" placeholder="127.0.0.1:8088" autocomplete="off">
@@ -484,7 +485,7 @@ $('bNew').onclick=()=>{$('nmBox').hidden=!$('nmBox').hidden};
 $('nmNo').onclick=()=>{$('nmBox').hidden=true};
 $('nmSame').onclick=()=>{$('nmBox').hidden=true;if(spOn())spPause();newMatch()};
 $('nmNew').onclick=async()=>{$('nmBox').hidden=true;if(spOn())spPause();
-  if(S.fixed){S.gid=rid();S.teams=DEF.map(t=>({...t}));for(const k in tnSeen)delete tnSeen[k];newMatch();return}
+  S.gid=rid();S.teams=DEF.map(t=>({...t}));for(const k in tnSeen)delete tnSeen[k];newMatch();return;
   const old=gr,code=newCode();gr=null;
   if(old)await old.presence({h:{moved:code}}).catch(()=>{});
   S.code=code;S.teams=DEF.map(t=>({...t}));for(const k in tnSeen)delete tnSeen[k];
@@ -497,6 +498,7 @@ function moveTo(code){const old=gr;gr=null;
 $('fixSet').onclick=()=>{const c=$('fixCode').value.trim().toUpperCase();
   if(!/^[A-Z0-9]{4}$/.test(c)){$('fixMsg').textContent='Il codice deve avere 4 lettere o numeri, per esempio CASA.';return}
   S.fixed=true;if(c!==S.code)moveTo(c);else save();$('fixMsg').textContent='Codice fisso: '+c+'. Resta questo anche con «Squadre nuove».'};
+$('copyHost').onclick=()=>{try{navigator.clipboard.writeText($('hostUrl').textContent).then(()=>{$('copyHost').textContent='Copiato'},()=>{})}catch(e){}};
 $('copyBoard').onclick=()=>{try{navigator.clipboard.writeText($('boardUrl').textContent).then(()=>{$('copyBoard').textContent='Copiato'},()=>{})}catch(e){}};
 /* --- vMix --- */
 const vmCfg=()=>Object.assign({on:false,host:'127.0.0.1:8088',kar:'',board:'',fx:'Fade'},store.get('vmix',{}));
@@ -514,6 +516,8 @@ $('vmT2').onclick=()=>{vmSave();vmix('board',true)};
 $('kYes').addEventListener('click',()=>{if(vmCfg().on){vmix('kar');vmKarOn=true}});
 async function startHost(){
   if(!S)S=window.claude?.hot?.data?.S||store.get('host2',null)||fresh();
+  {const uc=(new URLSearchParams(location.search).get('c')||'').toUpperCase();if(/^[A-Z0-9]{4}$/.test(uc)&&uc!==S.code){S.code=uc;S.fixed=true}
+   if(/^[A-Z0-9]{4}$/.test(uc))history.replaceState(null,'',location.pathname+'?c='+uc+'#schermo')}
   fix();
   try{vmLoad()}catch(e){}
   try{sdkRender();if(spOn())sdkStart()}catch(e){}
@@ -560,7 +564,7 @@ function renderHost(){
   $('bRank').textContent=S.rankOn?'Nascondi classifica':'Mostra classifica';$('bRank').style.background=S.rankOn?'var(--sun)':'#3a302b';$('bRank').style.color=S.rankOn?'#1b1412':'#fff6e6';
   $('kShow').hidden=!(S.kar===1&&S.kt&&S.kt.done&&S.vote&&!kRes());
   {const vc={};for(const t of Object.values(S.kv||{}))vc[t]=(vc[t]||0)+1;$('kVotes').textContent=S.vote?(S.kt&&S.kt.done?'Hanno votato '+Object.keys(S.kv||{}).length+' su '+kElig()+' · ':'')+'Voti: '+(Object.keys(vc).length?Object.entries(vc).map(([t,n])=>(S.teams[t]?.n||'')+' '+n).join(' · '):'nessuno ancora'):''}
-  $('boardUrl').textContent=location.origin+'/?c='+S.code+'&vmix=1#tabellone';if(document.activeElement!==$('fixCode'))$('fixCode').value=S.code;
+  $('hostUrl').textContent=location.origin+'/?c='+S.code+'#schermo';$('boardUrl').textContent=location.origin+'/?c='+S.code+'&vmix=1#tabellone';if(document.activeElement!==$('fixCode'))$('fixCode').value=S.code;
   $('hLeft').textContent=spg?'':L.length?`Brano ${i+1} di ${L.length}`:(m.audio?'Carica i file audio qui accanto':'Aggiungi i brani qui accanto');
   $('hHint').hidden=!(cur&&cur.h);$('hHint').textContent=cur&&cur.h?cur.h:'';
   const sp=$('hSp');if(cur&&cur.u&&!m.audio){sp.hidden=false;sp.setAttribute('href',cur.u)}else sp.hidden=true;
