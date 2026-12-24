@@ -62,6 +62,8 @@ input,textarea{width:100%;padding:12px;border-radius:10px;border:2px solid var(-
 .modes{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;background:var(--acc);scroll-snap-type:x proximity}
 .modes button{flex:none;background:rgba(27,20,18,.14);color:#1b1412;border-radius:99px;padding:8px 16px;scroll-snap-align:start}
 .modes button[aria-pressed=true]{background:#1b1412;color:var(--sun)}
+.modes button.done{background:rgba(27,20,18,.55);color:rgba(255,246,230,.55);text-decoration:line-through}
+.modes button.done::after{content:' · fatto';text-decoration:none;display:inline-block;margin-left:4px;font-weight:400}
 .stage{max-width:1240px;margin:0 auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
 .board{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:16px;align-content:start}
@@ -522,7 +524,7 @@ function renderHost(){
   const m=MI(S.mode),L=list(),i=idx(),cur=curSong();
   renderStage();
   S.ans=cur?cur.t+(m.yr&&cur.y?' ('+cur.y+')':''):'';
-  $('hModes').innerHTML=MODES.map(x=>`<button data-m="${x.id}" aria-pressed="${x.id===S.mode}">${esc(x.n)}</button>`).join('');
+  $('hModes').innerHTML=MODES.map(x=>{const d=S.played&&S.played[x.id]&&x.id!==S.mode;return `<button data-m="${x.id}" aria-pressed="${x.id===S.mode}"${d?' class="done" title="Gioco già fatto in questa partita"':''}>${esc(x.n)}</button>`}).join('');
   const spg=S.stage==='spareggio';$('hMode').textContent=spg?'Spareggio · brano secco':m.n;$('hHow').textContent=spg?'Possono prenotarsi solo: '+S.tie.map(k=>S.teams[k]?.n||'').join(', ')+'. Chi risponde giusto vince; se sbaglia, la risposta passa agli altri.':rulesOf(m).join(' ');
   renderInfo(cur);
   if(document.activeElement!==$('tSec'))$('tSec').value=S.timer;$('sfxOn').checked=!!S.sfx;$('votOn').checked=!!S.vote;
@@ -578,7 +580,7 @@ function setPh(ph){S.ph=ph;renderHost();pub();save()}
 function award(teams){S.win=teams;S.given={};for(const t of teams){const v=S.stage==='gioco'&&jl(t)===1?2:1;if(S.stage==='gioco')S.scores[t]=(S.scores[t]||0)+v;S.given[t]=v}}
 function resetRound(){tallyKar();S.lw=null;S.waitPlay=false;S.tl=0;S.timeUp=false;S.r++;S.q=[];S.lock=[];S.guess={};S.win=null;S.given=null;S.kar=null;S.kb=0}
 $('hModes').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b||b.dataset.m===S.mode)return;save();S.mode=b.dataset.m;if(S.stage==='gioco'&&S.mStarted){S.manche++;S.mStarted=false}loadList();resetRound();setPh('wait')};
-$('bOpen').onclick=()=>{S.q=[];S.guess={};S.tl=S.timer||0;S.timeUp=false;if(S.stage==='gioco')S.mStarted=true;setPh('open')};
+$('bOpen').onclick=()=>{S.q=[];S.guess={};S.tl=S.timer||0;S.timeUp=false;if(S.stage==='gioco'){S.mStarted=true;S.played=S.played||{};S.played[S.mode]=1}setPh('open')};
 $('bOk').onclick=()=>{const f=S.q[0];if(!f)return;if(S.stage==='gioco')stat(f).right++;if(S.stage==='spareggio'){S.champ=f.team;S.win=[f.team];S.given={};if(!S.sfx)ding();setPh('rev');return}award([f.team]);setPh('rev')};
 $('bKo').onclick=()=>{const f=S.q.shift();if(!f)return;S.ko=(S.ko||0)+1;
   if(S.stage==='spareggio'){if(!S.lock.includes(f.team))S.lock.push(f.team);S.q=S.q.filter(x=>!S.lock.includes(x.team));
@@ -594,7 +596,7 @@ $('kYes').onclick=()=>{S.kar=1;renderHost();pub();save()};
 $('kNo').onclick=()=>$('bNext').click();
 $('kEnd').onclick=()=>$('bNext').click();
 $('bNext').addEventListener('click',()=>{if(vmKarOn){vmKarOn=false;vmix('board')}});
-function newMatch(){S.stats={};S.karTot={};S.kv={};S.showSc=false;S.spSong=null;S.spUsed=[];S.scores=S.teams.map(()=>0);S.idxs={};S.jolly={};S.manche=1;S.mStarted=false;S.sp=null;S.tie=[];S.champ=null;S.stage='lobby';resetRound();setPh('wait')}
+function newMatch(){S.played={};S.stats={};S.karTot={};S.kv={};S.showSc=false;S.spSong=null;S.spUsed=[];S.scores=S.teams.map(()=>0);S.idxs={};S.jolly={};S.manche=1;S.mStarted=false;S.sp=null;S.tie=[];S.champ=null;S.stage='lobby';resetRound();setPh('wait')}
 let resetArm=0;$('bReset').onclick=()=>{if(!resetArm){resetArm=1;$('bReset').textContent='Sicuro? Premi di nuovo';setTimeout(()=>{resetArm=0;$('bReset').textContent='Nuova partita (azzera punti e jolly)'},4000);return}resetArm=0;$('bReset').textContent='Nuova partita (azzera punti e jolly)';newMatch()};
 $('hScores').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const k=+b.dataset.a;S.scores[k]=(S.scores[k]||0)+ +b.dataset.d;renderHost();pub();save()};
 $('bShowSc').onclick=()=>{S.showSc=!S.showSc;renderHost();pub();save()};

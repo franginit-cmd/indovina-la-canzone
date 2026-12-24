@@ -65,7 +65,7 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 2. **Nomi delle squadre**: sui telefoni compare «Volete cambiare il nome della squadra?». Il nome salvato cambia subito per tutti; il conduttore può correggerlo in «Squadre e punti».
 3. **Regole**: il tabellone le mostra a tutti.
 4. **Giro di prova**: un brano solo (lo scegli tu), i punti non contano.
-5. **Partita**: scegli il gioco nella barra arancione. Prima del primo «Via!» di ogni gioco puoi assegnare i **jolly** che le squadre ti chiedono a voce («Dai il jolly» accanto al punteggio).
+5. **Partita**: scegli il gioco nella barra arancione (i giochi già fatti in questa partita appaiono oscurati e barrati). Prima del primo «Via!» di ogni gioco puoi assegnare i **jolly** che le squadre ti chiedono a voce («Dai il jolly» accanto al punteggio).
 6. **Fine partita**: classifica. Se le prime sono a pari punti, c'è lo **spareggio**.
 
 **Nuova partita:** pulsante in alto nello schermo del conduttore. «Stesse squadre e giocatori» azzera punti e jolly e riparte dal collegamento; «Squadre nuove» crea un nuovo codice: tabellone e telefoni passano da soli alla nuova partita e i giocatori scelgono di nuovo la squadra.
