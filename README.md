@@ -101,7 +101,7 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra pu
 
 **Scorciatoie da tastiera** (schermo del conduttore): Spazio = Via · G = Giusto · S = Sbagliato · R = Mostra risposta · N = Brano successivo · K = Karaoke · P = Riproduci · O = Pausa. Non funzionano mentre stai scrivendo in un campo.
 
-**Continua la canzone:** dopo il «Via!» le prenotazioni si aprono dopo 10 secondi (si cambia in «Squadre e punti»; «Apri ora» o il tasto A le apre subito). Per saltare un'introduzione lunga aggiungi alla riga del brano il punto di partenza, per esempio `Azzurro - Adriano Celentano | da 0:30`: vale in tutti i giochi, il karaoke riparte comunque dall'inizio.
+**Continua la canzone:** dopo il «Via!» le prenotazioni si aprono dopo 10 secondi (si cambia in «Squadre e punti»; «Apri ora» o il tasto A le apre subito). In questo gioco i brani partono da **0:30** (si cambia in «Squadre e punti»), così si salta l'introduzione. Per un singolo brano puoi indicare un altro punto, per esempio `Gloria - Umberto Tozzi | da 0:45` (vale anche negli altri giochi). Il karaoke riparte comunque dall'inizio.
 
 **Extra** (si attivano e disattivano in «Squadre e punti»):
 - **Conto alla rovescia** dopo il «Via!» (30 secondi di partenza, 0 = senza limite): si ferma quando qualcuno si prenota e riparte se la risposta è sbagliata. Se nessuno si prenota in tempo: «Tempo scaduto!», nessun punto.

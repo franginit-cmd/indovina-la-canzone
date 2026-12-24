@@ -235,6 +235,8 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
         <div id="tEdit"></div>
         <label for="dSec">Attesa prima delle prenotazioni in «Continua la canzone» (secondi)</label>
         <input id="dSec" type="number" min="0" max="60" step="1" style="width:120px">
+        <label for="cStart">Punto di partenza dei brani in «Continua la canzone» (secondi, 0 = dall'inizio)</label>
+        <input id="cStart" type="number" min="0" max="180" step="5" style="width:120px">
         <label for="tSec">Tempo per prenotarsi dopo il «Via!» (secondi, 0 = senza limite)</label>
         <input id="tSec" type="number" min="0" max="120" step="5" style="width:120px">
         <label><input type="checkbox" id="sfxOn" style="width:auto;margin-right:8px">Effetti sonori sul tabellone</label>
@@ -446,6 +448,7 @@ const tm=v=>v==null||v===''?-1:Number(v);
 const joinUrl=c=>location.origin+'/?c='+encodeURIComponent(c)+'#telefono';
 function qrSvg(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag(6,2)}catch(e){return ''}}
 const STN={lobby:'Fase 1 · Collegamento',nomi:'Fase 2 · Nomi delle squadre',regole:'Fase 3 · Regole',prova:'Giro di prova',gioco:'Partita',fine:'Classifica finale',spareggio:'Spareggio'};
+function startMs(cur){if(!cur)return 0;if(cur.st)return cur.st;return S&&S.stage==='gioco'&&MI(S.mode).dl&&S.cstart?S.cstart*1000:0}
 function curSong(){return S&&S.stage==='prova'?parse($('prova').value.trim()||'Brano di prova'):S&&S.stage==='spareggio'?parse(S.spSong||'Brano di spareggio'):list()[idx()]}
 function pickSp(){const used=new Set(String(S.lists.famose??MODES[0].ex).split('\n').map(x=>x.trim()));
   const bank=String((window.BANK||{}).famose||MODES[0].ex).split('\n').map(x=>x.trim()).filter(Boolean);
@@ -458,7 +461,7 @@ function ties(){const r=rank();if(!r.length)return[];const top=r[0].s,w=r.filter
 function newCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 function fresh(){return{gid:rid(),code:newCode(),teams:DEF.map(t=>({...t})),scores:[0,0,0,0],mode:'famose',lists:{},idxs:{},r:1,ph:'wait',q:[],lock:[],guess:{},ans:'',kar:null,stage:'lobby',jolly:{},manche:1,mStarted:false,sp:null,tie:[],champ:null}}
 const rid=()=>Math.random().toString(36).slice(2,10);
-function fix(){S.gid=S.gid||rid();S.cdelay=S.cdelay??10;S.dl=0;S.timer=S.timer??30;S.sfx=S.sfx??true;S.vote=S.vote??true;S.stats=S.stats||{};S.karTot=S.karTot||{};S.kv=S.kv||{};S.tl=0;if(!MODES.some(x=>x.id===S.mode))S.mode='famose';S.stage=S.stage||'lobby';S.jolly=S.jolly||{};S.manche=S.manche||1;S.tie=S.tie||[];S.guess=S.guess||{};S.sp=null}
+function fix(){S.gid=S.gid||rid();S.cdelay=S.cdelay??10;S.cstart=S.cstart??30;S.dl=0;S.timer=S.timer??30;S.sfx=S.sfx??true;S.vote=S.vote??true;S.stats=S.stats||{};S.karTot=S.karTot||{};S.kv=S.kv||{};S.tl=0;if(!MODES.some(x=>x.id===S.mode))S.mode='famose';S.stage=S.stage||'lobby';S.jolly=S.jolly||{};S.manche=S.manche||1;S.tie=S.tie||[];S.guess=S.guess||{};S.sp=null}
 function parse(l){const f=l.split('|').map(x=>x.trim());const o={t:f[0]||'',u:'',y:null,h:''};
   for(const x of f.slice(1)){if(/^https:\/\/open\.spotify\.com\//.test(x))o.u=x;else if(/^\d{4}$/.test(x))o.y=+x;else if(/^karaoke$/i.test(x))o.k=1;else if(/^da\s+\d{1,2}:\d{2}$/i.test(x)){const [mm,ss]=x.replace(/^da\s+/i,'').split(':');o.st=(+mm*60+ +ss)*1000}else if(x)o.h=x.replace(/^indizio:\s*/i,'')}return o}
 function list(){return $('songs').value.split('\n').map(l=>l.trim()).filter(Boolean).map(parse)}
@@ -547,7 +550,7 @@ function renderHost(){
   setHTML($('hModes'),MODES.map(x=>{const d=S.played&&S.played[x.id]&&x.id!==S.mode;return `<button data-m="${x.id}" aria-pressed="${x.id===S.mode}"${d?' class="done" title="Gioco già fatto in questa partita"':''}>${esc(x.n)}</button>`}).join(''));
   const spg=S.stage==='spareggio';$('hMode').textContent=spg?'Spareggio · brano secco':m.n;$('hHow').textContent=spg?'Possono prenotarsi solo: '+S.tie.map(k=>S.teams[k]?.n||'').join(', ')+'. Chi risponde giusto vince; se sbaglia, la risposta passa agli altri.':rulesOf(m).join(' ');
   renderInfo(cur);
-  if(document.activeElement!==$('tSec'))$('tSec').value=S.timer;if(document.activeElement!==$('dSec'))$('dSec').value=S.cdelay;
+  if(document.activeElement!==$('tSec'))$('tSec').value=S.timer;if(document.activeElement!==$('dSec'))$('dSec').value=S.cdelay;if(document.activeElement!==$('cStart'))$('cStart').value=S.cstart;
   $('bNow').hidden=!(S.ph==='open'&&S.dl>0);$('sfxOn').checked=!!S.sfx;$('votOn').checked=!!S.vote;
   {const vc={};for(const t of Object.values(S.kv||{}))vc[t]=(vc[t]||0)+1;$('kVotes').textContent=S.vote?'Voti del pubblico: '+(Object.keys(vc).length?Object.entries(vc).map(([t,n])=>(S.teams[t]?.n||'')+' '+n).join(' · '):'nessuno ancora'):''}
   $('boardUrl').textContent=location.origin+'/?c='+S.code+'&vmix=1#tabellone';if(document.activeElement!==$('fixCode'))$('fixCode').value=S.code;
@@ -597,6 +600,7 @@ function awLines(a,teams){const tn=t=>teams[t]?teams[t].n:'';const o=[];
 setInterval(()=>{if(!S||!(S.stage==='gioco'||S.stage==='prova'||S.stage==='spareggio'))return;if(S.ph!=='open'||S.waitPlay)return;
   if(S.dl>0){S.dl--;renderHost();pub();return}if(!S.timer||!(S.tl>0))return;
   S.tl--;if(S.tl<=0){S.timeUp=true;S.win=[];if(spOn())spPause();setPh('rev')}else{renderHost();pub()}},1000);
+$('cStart').addEventListener('change',()=>{S.cstart=Math.max(0,Math.min(180,Math.round(Number($('cStart').value)||0)));save();renderHost()});
 $('dSec').addEventListener('change',()=>{S.cdelay=Math.max(0,Math.min(60,Math.round(Number($('dSec').value)||0)));save();renderHost()});
 $('tSec').addEventListener('change',()=>{S.timer=Math.max(0,Math.min(120,Math.round(Number($('tSec').value)||0)));save();renderHost()});
 $('sfxOn').addEventListener('change',()=>{S.sfx=$('sfxOn').checked;save();pub()});
@@ -811,7 +815,7 @@ async function spPlay(fromStart){
   if(!id&&cur?.t){spSay('Cerco il brano su Spotify…');id=await spFind(cur.t)}
   if(!id){spSay('Non trovo questo brano su Spotify: aggiungi il link nella lista.');return false}
   const dev=await spDevice();if(!dev)return false;
-  const ok=await sp('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id],position_ms:fromStart?0:(cur&&cur.st||0)})});
+  const ok=await sp('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id],position_ms:fromStart?0:startMs(cur)})});
   if(ok){spSay((fromStart?'In riproduzione dall\'inizio':'In riproduzione')+(spLast[id]?' · '+spLast[id]:''));return true}return false;
 }
 let spPos=null,fadeTok=0,fadeV0=null;
@@ -855,7 +859,7 @@ async function spFind(t){const k=S.mode+'|'+t;if(spCache[k])return spCache[k];
   spMeta[k]={name:tr.name,ar,y:(tr.album?.release_date||'').slice(0,4)};try{renderInfo(curSong())}catch(e){}return tr.id}
 function renderInfo(cur){const el=$('hInfo');if(!cur||!cur.t){el.hidden=true;return}el.hidden=false;
   const mt=spMeta[S.mode+'|'+cur.t],m=MI(S.mode),y=cur.y||(mt&&/^\d{4}$/.test(mt.y)?mt.y:'');
-  const parts=['Risposta: '+cur.t,...(cur.st?['parte da '+Math.floor(cur.st/60000)+':'+String(Math.floor(cur.st/1000)%60).padStart(2,'0')]:[]),'anno: '+(y?y+(cur.y?'':' (da Spotify, può essere l\'anno di una raccolta)'):'non indicato')];
+  const sm=startMs(cur);const parts=['Risposta: '+cur.t,...(sm?['parte da '+Math.floor(sm/60000)+':'+String(Math.floor(sm/1000)%60).padStart(2,'0')]:[]),'anno: '+(y?y+(cur.y?'':' (da Spotify, può essere l\'anno di una raccolta)'):'non indicato')];
   if(cur.k||m.ka)parts.push('brano da karaoke');
   if(mt)parts.push('su Spotify: '+mt.name+' – '+mt.ar);
   el.textContent=parts.join(' · ');
