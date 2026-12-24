@@ -233,7 +233,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
       <details class="set">
         <summary>Squadre e punti</summary>
         <div id="tEdit"></div>
-        <label for="dSec">Attesa prima delle prenotazioni in «Continua la canzone» (secondi)</label>
+        <label for="dSec">Secondi di ascolto in «Continua la canzone» (poi la musica si ferma e si aprono le prenotazioni)</label>
         <input id="dSec" type="number" min="0" max="60" step="1" style="width:120px">
         <label for="cStart">Punto di partenza dei brani in «Continua la canzone» (secondi, 0 = dall'inizio)</label>
         <input id="cStart" type="number" min="0" max="180" step="5" style="width:120px">
@@ -381,7 +381,7 @@ const MODES=[
  {id:'intro',n:'Intro flash',how:'Fai sentire solo i primi 5 secondi, poi ferma la musica.',ex:'Smells Like Teen Spirit - Nirvana\nSeven Nation Army - The White Stripes\nSweet Child O\' Mine - Guns N\' Roses\nAnother One Bites the Dust - Queen\nSapore di sale - Gino Paoli\nThriller - Michael Jackson'},
  {id:'anno',n:'Indovina l\'anno',how:'Chi si prenota dice a voce l\'anno del brano: decidi tu se accettare anche un anno vicino.',yr:1,ex:'Volare - Domenico Modugno | 1958\nBohemian Rhapsody - Queen | 1975\nAlbachiara - Vasco Rossi | 1979\nBillie Jean - Michael Jackson | 1983\nWannabe - Spice Girls | 1996\nVamos a la playa - Righeira | 1983'},
  {id:'sigle',n:'Sigle TV e film',sq:'theme',how:'Indovina il film o la serie.',ex:'Friends\nStar Wars\nIl Padrino\nMission: Impossible\nGhostbusters\nTitanic'},
- {id:'continua',n:'Continua la canzone',ka:1,dl:1,how:'Ferma la musica: la squadra prenotata deve cantare come continua.',ex:'Azzurro - Adriano Celentano\nIl cielo in una stanza - Mina\nLa canzone del sole - Lucio Battisti\nSarà perché ti amo - Ricchi e Poveri\nGloria - Umberto Tozzi\nL\'italiano - Toto Cutugno'},
+ {id:'continua',n:'Continua la canzone',ka:1,dl:1,how:'Si sentono pochi secondi, poi la musica si ferma: la squadra prenotata deve cantare come continua.',ex:'Azzurro - Adriano Celentano\nIl cielo in una stanza - Mina\nLa canzone del sole - Lucio Battisti\nSarà perché ti amo - Ricchi e Poveri\nGloria - Umberto Tozzi\nL\'italiano - Toto Cutugno'},
  {id:'cantante',n:'Indovina il cantante',how:'Basta il nome di chi canta.',ex:'Bad Guy - Billie Eilish\nRolling in the Deep - Adele\nVita spericolata - Vasco Rossi\nShape of You - Ed Sheeran\nLa solitudine - Laura Pausini\nUptown Funk - Mark Ronson e Bruno Mars'},
  {id:'decenni',n:'Anni 80 · 90 · 2000',how:'Una manche per decennio: titolo e cantante.',ex:'Take On Me - a-ha | indizio: anni \'80\nLike a Virgin - Madonna | indizio: anni \'80\nWonderwall - Oasis | indizio: anni \'90\nBlue (Da Ba Dee) - Eiffel 65 | indizio: anni \'90\nCrazy in Love - Beyoncé | indizio: anni 2000\nHey Ya! - OutKast | indizio: anni 2000'},
  {id:'italiana',n:'Musica italiana',ka:1,how:'Solo canzoni italiane: indovina titolo e cantante.',ex:'Una lunga storia d\'amore - Gino Paoli\nPensieri e parole - Lucio Battisti\nLa bambola - Patty Pravo\nPiazza Grande - Lucio Dalla\nSiamo solo noi - Vasco Rossi\nL\'ombelico del mondo - Jovanotti'}
@@ -393,12 +393,12 @@ const RG={
  intro:['Si sentono solo i primi 5 secondi del brano, poi la musica si ferma.','Ci si può prenotare durante o dopo i 5 secondi: bisogna dire titolo e cantante.'],
  anno:['Parte un brano: chi si prenota deve dire l\'anno in cui è uscito.','Il conduttore può accettare anche un anno vicino: lo dice prima di iniziare.'],
  sigle:['Parte la sigla o la musica di un film o di una serie TV.','Basta dire il titolo del film o della serie.'],
- continua:['Il brano parte: per i primi secondi non ci si può prenotare, poi le prenotazioni si aprono.','Chi si prenota ferma la musica e deve cantare come continua la canzone: almeno una riga, con le parole giuste.'],
+ continua:['Si sentono 10 secondi del brano, poi la musica si ferma e le prenotazioni si aprono.','Chi si prenota deve cantare come continua la canzone: almeno una riga, con le parole giuste.'],
  cantante:['Parte un brano: non serve il titolo.','Basta dire chi lo canta (il cantante o il gruppo).'],
  decenni:['Brani degli anni \'80, \'90 e 2000: sul tabellone compare il decennio come indizio.','Chi si prenota deve dire il titolo e il cantante.'],
  italiana:['Solo canzoni italiane, dagli anni \'50 a oggi.','Chi si prenota deve dire il titolo e il cantante.']};
 const PUNTI='Giusta: +1 punto (+2 con il jolly). Sbagliata: −1 punto, ma la squadra può prenotarsi di nuovo.';
-const rulesOf=m=>[...(RG[m.id]||[m.how]),PUNTI];
+const rulesOf=m=>[...(RG[m.id]||[m.how]).map(r=>m.id==='continua'&&typeof S!=='undefined'&&S?r.replace('10 secondi',(S.cdelay||0)+' secondi'):r),PUNTI];
 const MI=id=>MODES.find(m=>m.id===id)||MODES[0];
 const store={get(k,d){try{const v=localStorage.getItem('igc_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('igc_'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -598,7 +598,7 @@ function awLines(a,teams){const tn=t=>teams[t]?teams[t].n:'';const o=[];
   if(a.best)o.push(['Più risposte giuste',a.best.nick+' ('+tn(a.best.team)+') · '+a.best.n]);
   if(a.sing)o.push(['Migliori cantanti',tn(a.sing.team)+' · '+a.sing.n+(a.sing.n===1?' voto':' voti')]);return o}
 setInterval(()=>{if(!S||!(S.stage==='gioco'||S.stage==='prova'||S.stage==='spareggio'))return;if(S.ph!=='open'||S.waitPlay)return;
-  if(S.dl>0){S.dl--;renderHost();pub();return}if(!S.timer||!(S.tl>0))return;
+  if(S.dl>0){S.dl--;if(S.dl===0)delayEnd();renderHost();pub();return}if(!S.timer||!(S.tl>0))return;
   S.tl--;if(S.tl<=0){S.timeUp=true;S.win=[];if(spOn())spPause();setPh('rev')}else{renderHost();pub()}},1000);
 $('cStart').addEventListener('change',()=>{S.cstart=Math.max(0,Math.min(180,Math.round(Number($('cStart').value)||0)));save();renderHost()});
 $('dSec').addEventListener('change',()=>{S.cdelay=Math.max(0,Math.min(60,Math.round(Number($('dSec').value)||0)));save();renderHost()});
@@ -910,7 +910,8 @@ $('spLogin').onclick=spLogin;
 $('spOut').onclick=()=>{sdkFail('');sdk.state='off';spTok=null;store.set('sptok',null);spRender();sdkRender()};
 $('spImport').onclick=spImport;
 $('bPl').onclick=()=>$('spPlayB').click();
-$('bNow').onclick=()=>{if(S&&S.dl>0){S.dl=0;renderHost();pub()}};$('bPa').onclick=()=>$('spPauseB').click();
+$('bNow').onclick=()=>{if(S&&S.dl>0){S.dl=0;delayEnd();renderHost();pub()}};
+function delayEnd(){if(spOn()&&MI(S.mode).dl)spPause()}$('bPa').onclick=()=>$('spPauseB').click();
 addEventListener('resize',()=>{if(S&&!$('host').hidden){$('bPl').hidden=$('bPa').hidden=!spOn()||window.innerWidth>860}});
 document.addEventListener('keydown',e=>{if($('host').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
   const map={a:'bNow',' ':$('bOpen').disabled&&!$('bNow').hidden?'bNow':'bOpen',g:'bOk',s:'bKo',r:'bReveal',n:'bNext',k:'kYes',p:'bPl',o:'bPa'};const id=map[e.key.toLowerCase()];if(!id)return;const b=$(id);

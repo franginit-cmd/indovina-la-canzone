@@ -80,7 +80,7 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 | Intro flash | Si sentono solo i primi 5 secondi, poi la musica si ferma: bisogna dire titolo e cantante. |
 | Indovina l'anno | Chi si prenota dice l'anno di uscita; il conduttore può accettare un anno vicino, se lo dice prima di iniziare. |
 | Sigle TV e film | Parte la sigla o la musica di un film o di una serie: basta il titolo. |
-| Continua la canzone | Il conduttore ferma il brano: chi si prenota canta come continua, almeno una riga, con le parole giuste. |
+| Continua la canzone | Si sentono 10 secondi, poi la musica si ferma: chi si prenota canta come continua, almeno una riga, con le parole giuste. |
 | Indovina il cantante | Non serve il titolo: basta dire chi canta (cantante o gruppo). |
 | Anni 80 · 90 · 2000 | Il tabellone mostra il decennio come indizio: bisogna dire titolo e cantante. |
 | Musica italiana | Solo canzoni italiane dagli anni '50 a oggi: bisogna dire titolo e cantante. |
@@ -101,7 +101,7 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra pu
 
 **Scorciatoie da tastiera** (schermo del conduttore): Spazio = Via · G = Giusto · S = Sbagliato · R = Mostra risposta · N = Brano successivo · K = Karaoke · P = Riproduci · O = Pausa. Non funzionano mentre stai scrivendo in un campo.
 
-**Continua la canzone:** dopo il «Via!» le prenotazioni si aprono dopo 10 secondi (si cambia in «Squadre e punti»; «Apri ora» o il tasto A le apre subito). In questo gioco i brani partono da **0:30** (si cambia in «Squadre e punti»), così si salta l'introduzione. Per un singolo brano puoi indicare un altro punto, per esempio `Gloria - Umberto Tozzi | da 0:45` (vale anche negli altri giochi). Il karaoke riparte comunque dall'inizio.
+**Continua la canzone:** al «Via!» si sentono solo 10 secondi del brano, poi la musica si ferma da sola e si aprono le prenotazioni: chi si prenota canta come continua (i secondi si cambiano in «Squadre e punti»; «Apri ora» o il tasto A ferma subito e apre le prenotazioni). In questo gioco i brani partono da **0:30** (si cambia in «Squadre e punti»), così si salta l'introduzione. Per un singolo brano puoi indicare un altro punto, per esempio `Gloria - Umberto Tozzi | da 0:45` (vale anche negli altri giochi). Il karaoke riparte comunque dall'inizio.
 
 **Extra** (si attivano e disattivano in «Squadre e punti»):
 - **Conto alla rovescia** dopo il «Via!» (30 secondi di partenza, 0 = senza limite): si ferma quando qualcuno si prenota e riparte se la risposta è sbagliata. Se nessuno si prenota in tempo: «Tempo scaduto!», nessun punto.
