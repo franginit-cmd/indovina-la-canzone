@@ -153,3 +153,7 @@ Dopo il titolo, tutti i campi sono facoltativi. L'indizio compare sullo schermo:
 - **Tempo per rispondere:** chi si prenota ha 10 secondi (impostabili in «Tempo per rispondere dopo la prenotazione», 0 = senza limite). Il conto alla rovescia si vede sul tabellone e nel tuo schermo. A tempo scaduto compare «Tempo scaduto!» e decidi tu se la risposta è giusta o sbagliata.
 - **Classifica ogni due giochi:** quando, dopo due giochi giocati (poi quattro, sei…), scegli il gioco successivo, il tabellone mostra la classifica dall'ultima squadra alla prima. Sparisce da sola al «Via!». Prima dell'ultimo gioco rimasto non compare: puoi mostrarla solo tu con «Mostra classifica» (tasto C).
 - **Finale passo per passo:** con «Fine partita» il tabellone mostra «Fine partita!». Poi premi il pulsante verde (o il tasto F) per svelare, uno alla volta: i più veloci con risposte giuste, i migliori cantanti del karaoke, la classifica dal 4° posto in su, con i punti, fino al 1° posto.
+
+## Indovina l'anno
+
+Tutte le squadre si prenotano e, in ordine di prenotazione, dicono un anno. Nel tuo schermo c'è una riga per squadra: scrivi l'anno e premi Invio, e appare subito sul tabellone. Quando hanno risposto tutte le squadre in gioco, il gioco mostra l'anno giusto e mette in risalto solo chi ha indovinato o ci è andato più vicino: 1 punto (2 con il jolly). A pari distanza (per esempio un anno in più e un anno in meno) il punto va a tutte e due. Nessun punto in meno. «Verifica ora» chiude il brano anche se manca qualche squadra.
