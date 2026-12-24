@@ -496,7 +496,7 @@ $('bNew').onclick=()=>{$('nmBox').hidden=!$('nmBox').hidden};
 $('nmNo').onclick=()=>{$('nmBox').hidden=true};
 $('nmSame').onclick=()=>{$('nmBox').hidden=true;if(spOn())spPause();newMatch()};
 $('nmNew').onclick=async()=>{$('nmBox').hidden=true;if(spOn())spPause();
-  S.gid=rid();S.teams=DEF.map(t=>({...t}));for(const k in tnSeen)delete tnSeen[k];newMatch();return;
+  S.gid=rid();S.pl={};S.teams=DEF.map(t=>({...t}));for(const k in tnSeen)delete tnSeen[k];newMatch();return;
   const old=gr,code=newCode();gr=null;
   if(old)await old.presence({h:{moved:code}}).catch(()=>{});
   S.code=code;S.teams=DEF.map(t=>({...t}));for(const k in tnSeen)delete tnSeen[k];
@@ -545,7 +545,7 @@ function loadList(){const m=MI(S.mode);$('songs').value=S.lists[S.mode]??m.ex;
   $('sumSongs').textContent='Brani: '+m.n}
 function onHostPeers(ch){
   if(!S)return;const m=MI(S.mode);let added=false;
-  {S.seenT=S.seenT||[];for(const p of [...ch.joined,...ch.updated]){const t=tm(p.presence?.p?.team);if(t>=0&&t<S.teams.length&&!S.seenT.includes(t))S.seenT.push(t)}}
+  {S.seenT=S.seenT||[];for(const p of [...ch.joined,...ch.updated]){const t=tm(p.presence?.p?.team);if(t>=0&&t<S.teams.length&&!S.seenT.includes(t))S.seenT.push(t);if(t>=0&&t<S.teams.length&&p.presence.p.nick){S.pl=S.pl||{};S.pl[String(p.presence.p.nick).slice(0,20).toLowerCase()+'|'+t]=[String(p.presence.p.nick).slice(0,20),t]}}}
   const cand=[...ch.joined,...ch.updated].filter(p=>p.presence?.p).sort((a,b)=>a.updatedAt-b.updatedAt);
   if(S.ph==='rev'&&S.kar===1&&S.vote)for(const p of cand){const v=p.presence.p.vote,mt=tm(p.presence.p.team);
     if((!S.kt||S.kt.done)&&v&&v.r===S.r&&Number.isInteger(v.t)&&v.t>=0&&v.t<S.teams.length&&v.t!==mt&&(!S.kt||S.kt.order.includes(v.t))&&!(p.peer in S.kv)){S.kv[p.peer]=v.t;added=true}}
@@ -559,7 +559,8 @@ function onHostPeers(ch){
     if(S.stage==='spareggio'&&!S.tie.includes(t))continue;
     if(S.dl>0||pr.buzz!==S.r||!(S.ph==='open'||S.ph==='buzz')||S.lock.includes(t)||S.q.some(x=>x.peer===p.peer))continue;
     if(m.yt&&(S.q.some(x=>x.team===t)||(S.yg||{})[t]!=null))continue;
-    S.q.push({peer:p.peer,nick:String(pr.nick||'?').slice(0,20),team:t,rt:S.openAt?Date.now()-S.openAt:0});added=true}
+    S.q.push({peer:p.peer,nick:String(pr.nick||'?').slice(0,20),team:t,rt:S.openAt?Date.now()-S.openAt:0});
+    if(S.stage==='gioco'){const x=S.q[S.q.length-1],st=stat(x);if(x.rt>0&&x.rt<600000){st.nb=(st.nb||0)+1;st.sum=(st.sum||0)+x.rt}}added=true}
   if(added&&!m.anno&&S.ph==='open'){S.ph='buzz';S.al=S.asec||0;if(S.stage==='gioco'&&S.q[0])stat(S.q[0]).first++;if(!S.sfx)ding();if(spOn()&&!m.audio)spPause()}
   renderHost();if(added){pub();save()}
 }
@@ -638,7 +639,7 @@ function yCheck(force){const cur=curSong(),yg=S.yg||{},need=actTeams(),got=Objec
   award(w);setPh('rev');if(spOn()&&MI(S.mode).yt)spResume()}
 function setYear(t,v){const y=Math.round(Number(v));if(!(y>=1000&&y<=2100))return;S.yg=S.yg||{};S.yg[t]=y;S.yo=S.yo||[];if(!S.yo.includes(t))S.yo.push(t);
   const nxt=S.q.find(x=>S.yg[x.team]==null);S.al=nxt?(S.asec||0):0;if(S.ph==='open'&&nxt)S.ph='buzz';save();yCheck(false);renderHost();pub()}
-function fastRank(){return Object.values(S.stats||{}).filter(a=>a.right>0).sort((a,b)=>b.right-a.right||(a.best||9e9)-(b.best||9e9)).slice(0,5).map(a=>[a.nick,a.team,a.right,a.best||0])}
+function fastRank(){const av=a=>a.nb?a.sum/a.nb:9e9;const all={...S.stats};for(const [k,[n,t]] of Object.entries(S.pl||{}))if(!all[k])all[k]={nick:n,team:t,first:0,right:0};return Object.values(all).filter(a=>a.team>=0&&a.team<S.teams.length).sort((a,b)=>b.right-a.right||av(a)-av(b)).slice(0,24).map(a=>[a.nick,a.team,a.right,a.nb?Math.round(a.sum/a.nb):0,a.nb||0])}
 function singRank(){return Object.entries(S.karTot||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>[+x[0],x[1]])}
 function tallyKar(){if(S&&S.kar===1&&S.kv)for(const t of Object.values(S.kv))S.karTot[t]=(S.karTot[t]||0)+1;if(S)S.kv={}}
 function awards(){const L=Object.values(S.stats||{}),top=f=>{const x=L.filter(a=>a[f]>0).sort((a,b)=>b[f]-a[f])[0];return x?{nick:x.nick,team:x.team,n:x[f]}:null};
@@ -733,7 +734,7 @@ function finData(){const st=finSteps(),k=Math.min(S.fs||0,st.length-1),x=st[k];
   if(x==='fast')return{st:'fast',L:fastRank()};if(x==='sing')return{st:'sing',L:singRank()};
   if(x[0]==='r'){const from=+x.slice(1),r=rank();return{st:'rank',from,full:from===1?1:0,L:r.map((y,i)=>i+1>=from?[i+1,y.k,y.s]:null),win:from===1?(S.champ!=null?S.champ:ties().length?null:r[0].k):null,tie:from===1&&S.champ==null?ties():[]}}
   return{st:'intro'}}
-function finNextLabel(){const st=finSteps(),x=st[(S.fs||0)+1];if(!x)return'';if(x==='fast')return'Mostra: i più veloci con risposte giuste';if(x==='sing')return'Mostra: i migliori cantanti';
+function finNextLabel(){const st=finSteps(),x=st[(S.fs||0)+1];if(!x)return'';if(x==='fast')return'Mostra: i più veloci (tutti i giocatori)';if(x==='sing')return'Mostra: i migliori cantanti';
   const from=+x.slice(1);return from===1?'Svela il 1° posto':from===Math.min(4,S.teams.length)?'Classifica: svela dal '+from+'° posto':'Svela il '+from+'° posto'}
 function goStage(a){
   if(a==='fine'&&S.stage==='gioco'&&!endArm){endArm=1;renderHost();setTimeout(()=>{endArm=0;if(S.stage==='gioco')renderHost()},4000);return}
@@ -1085,8 +1086,10 @@ function renderBoard0(h){
     else if(stg==='regole'){big='';sub=''}
     else if(stg==='fine'&&h.fin){const F=h.fin,tn=t=>teams[t]?teams[t].n:'';$('bMode').textContent='Fine partita';
       const row=(bg,txt,j,big2)=>`<span class="rin" style="animation-delay:${j*.9}s;background:${bg};font-size:clamp(18px,${big2?3.4:2.4}vw,${big2?52:38}px);padding:10px 24px;display:block;width:min(84vw,980px);text-align:left">${txt}</span>`;
-      if(F.st==='fast'){$('bBig').textContent='I più veloci';$('bSub').textContent='Primi a prenotarsi e risposta giusta';
-        keepQ((F.L||[]).map(([n,t,r,b],j)=>row(col(teams[t]?.c),`${j+1}. ${esc(n)} <small>(${esc(tn(t))})</small><b style="float:right">${r} ${r===1?'giusta':'giuste'}${b?' · '+(b/1000).toFixed(1).replace('.',',')+' s':''}</b>`,j,j===0)).join(''));return}
+      if(F.st==='fast'){const L=F.L||[],many=L.length>8;$('bBig').textContent='I più veloci';$('bSub').textContent='Risposte giuste · tempo medio per prenotarsi';
+        const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
+        const cell=([n,t,r,av,nb],j)=>`<span class="rin" style="animation-delay:${Math.min(j,12)*.35}s;background:${col(teams[t]?.c)};font-size:clamp(14px,${many?1.6:2.3}vw,${many?26:36}px);padding:${many?'6px 16px':'9px 22px'};display:block;text-align:left${j===0?';outline:4px solid #ffc21a':''}">${j+1}. ${esc(n)} <small>(${esc(tn(t))})</small><b style="float:right">${r} ${r===1?'giusta':'giuste'} · ${nb?'media '+sec(av):'mai prenotato'}</b></span>`;
+        keepQ(`<div style="display:grid;grid-template-columns:${many?'1fr 1fr':'1fr'};gap:${many?'6px 14px':'8px'};width:min(${many?96:84}vw,${many?1600:980}px)">${L.map(cell).join('')}</div>`);return}
       if(F.st==='sing'){const L=F.L||[];$('bBig').textContent=L[0]?'Migliori cantanti: '+tn(L[0][0])+'!':'Karaoke';$('bSub').textContent='Voti del pubblico al karaoke';
         if(L[0]&&teams[L[0][0]]){main.style.background=col(teams[L[0][0]].c);main.style.color='#1b1412'}
         keepQ(L.map(([t,n],j)=>row(col(teams[t]?.c),`${esc(tn(t))}<b style="float:right">${n} ${n===1?'voto':'voti'}</b>`,j,j===0)).join(''));return}
