@@ -540,6 +540,7 @@ function loadList(){const m=MI(S.mode);$('songs').value=S.lists[S.mode]??m.ex;
   $('sumSongs').textContent='Brani: '+m.n}
 function onHostPeers(ch){
   if(!S)return;const m=MI(S.mode);let added=false;
+  {S.seenT=S.seenT||[];for(const p of [...ch.joined,...ch.updated]){const t=tm(p.presence?.p?.team);if(t>=0&&t<S.teams.length&&!S.seenT.includes(t))S.seenT.push(t)}}
   const cand=[...ch.joined,...ch.updated].filter(p=>p.presence?.p).sort((a,b)=>a.updatedAt-b.updatedAt);
   if(S.ph==='rev'&&S.kar===1&&S.vote)for(const p of cand){const v=p.presence.p.vote,mt=tm(p.presence.p.team);
     if((!S.kt||S.kt.done)&&v&&v.r===S.r&&Number.isInteger(v.t)&&v.t>=0&&v.t<S.teams.length&&v.t!==mt&&(!S.kt||S.kt.order.includes(v.t))&&!(p.peer in S.kv)){S.kv[p.peer]=v.t;added=true}}
@@ -646,7 +647,7 @@ $('bCheck').onclick=()=>{const cur=list()[idx()];if(!cur||!cur.y)return;const e=
   const best=Math.min(...e.map(x=>x[1])),w=e.filter(x=>x[1]===best).map(x=>x[0]),extra={};if(best===0)for(const t of w)extra[t]=1;award(w,extra);setPh('rev')};
 $('bReveal').onclick=()=>{if(S.ph!=='rev')S.win=[];setPh('rev')};
 $('bNext').onclick=()=>{if(S.stage==='spareggio'){if(S.champ!=null)return;S.spSong=pickSp()}if(S.stage==='gioco'){const n=list().length;S.idxs[S.mode]=n?Math.min(idx()+1,n-1):0}resetRound();setPh('wait')};
-$('kYes').onclick=()=>{S.kar=1;const first=Array.isArray(S.win)&&S.win.length?S.win[0]:null;const c=cnt(),act=S.teams.map((t,k)=>k).filter(k=>c[k]>0),pool=act.length?act:S.teams.map((t,k)=>k);const order=[...(first!=null?[first]:[]),...pool.filter(k=>k!==first)];
+$('kYes').onclick=()=>{S.kar=1;const first=Array.isArray(S.win)&&S.win.length?S.win[0]:null;const c=cnt(),act=S.teams.map((t,k)=>k).filter(k=>c[k]>0||(S.seenT||[]).includes(k)||(S.scores[k]||0)!==0||k===first),pool=act.length>=2?act:S.teams.map((t,k)=>k);const order=[...(first!=null?[first]:[]),...pool.filter(k=>k!==first)];
   S.kt={order,i:0,left:S.ksec||40,done:false};renderHost();pub();save()};
 function ktNext(){if(!S||!S.kt||S.kt.done)return;S.kt.i++;S.kt.left=S.ksec||40;if(S.kt.i>=S.kt.order.length){S.kt.done=true;if(spOn())spFadeOut(5000)}renderHost();pub();save()}
 $('kSkip').onclick=ktNext;
@@ -656,7 +657,7 @@ setInterval(()=>{if(!S||S.kar!==1||!S.kt||S.kt.done||S.ph!=='rev')return;S.kt.le
 $('kNo').onclick=()=>$('bNext').click();
 $('kEnd').onclick=()=>$('bNext').click();
 $('bNext').addEventListener('click',()=>{if(vmKarOn){vmKarOn=false;vmix('board')}});
-function newMatch(){S.played={};S.stats={};S.karTot={};S.kv={};S.showSc=false;S.spSong=null;S.spUsed=[];S.scores=S.teams.map(()=>0);S.idxs={};S.jolly={};S.manche=1;S.mStarted=false;S.sp=null;S.tie=[];S.champ=null;S.stage='lobby';resetRound();setPh('wait')}
+function newMatch(){S.seenT=[];S.played={};S.stats={};S.karTot={};S.kv={};S.showSc=false;S.spSong=null;S.spUsed=[];S.scores=S.teams.map(()=>0);S.idxs={};S.jolly={};S.manche=1;S.mStarted=false;S.sp=null;S.tie=[];S.champ=null;S.stage='lobby';resetRound();setPh('wait')}
 let resetArm=0;$('bReset').onclick=()=>{if(!resetArm){resetArm=1;$('bReset').textContent='Sicuro? Premi di nuovo';setTimeout(()=>{resetArm=0;$('bReset').textContent='Nuova partita (azzera punti e jolly)'},4000);return}resetArm=0;$('bReset').textContent='Nuova partita (azzera punti e jolly)';newMatch()};
 $('hScores').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const k=+b.dataset.a;S.scores[k]=(S.scores[k]||0)+ +b.dataset.d;renderHost();pub();save()};
 $('bShowSc').onclick=()=>{S.showSc=!S.showSc;renderHost();pub();save()};
