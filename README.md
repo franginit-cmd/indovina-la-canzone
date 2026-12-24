@@ -124,6 +124,12 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra pu
 
 **Brani generati:** in ogni gioco il pulsante **Genera brani a caso** pesca dalla raccolta nel file `public/brani.js`, che puoi modificare. Con Spotify collegato non servono i link: al «Via!» il gioco cerca il brano da solo. Con **Trova i link Spotify** puoi cercarli tutti prima e controllarli.
 
+**Edizioni:** accanto a «Genera brani a caso» scegli l'edizione.
+- **Giovani · tutta la musica**: metà dei brani sono di prima del 2000 e metà di dopo.
+- **Senior · soprattutto prima del 2000**: 8 brani su 10 sono di prima del 2000, ma qualcuno recente c'è sempre. Anche lo spareggio pesca soprattutto brani vecchi.
+
+Ogni brano della raccolta ha l'anno (`| 1985`) oppure, dove l'anno non è sicuro, `| prima del 2000` o `| dopo il 2000`. Un brano senza nessuno dei due conta come «prima del 2000».
+
 **Karaoke:** i brani italiani cantati adatti al karaoke sono segnati con `| karaoke` in `public/brani.js` (in «Cartoni animati», «Continua la canzone» e «Musica italiana» lo sono tutti). «Genera brani a caso» ne mette sempre almeno uno in ogni lista, tranne in «Strumentali famose».
 
 **Aiuto per il conduttore:** sotto il nome del gioco compaiono risposta, anno e se il brano è da karaoke. Se l'anno non è nella lista e Spotify è collegato, lo prende da Spotify (può essere l'anno di una raccolta).
