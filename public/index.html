@@ -66,6 +66,19 @@ input,textarea{width:100%;padding:12px;border-radius:10px;border:2px solid var(-
 .modes button.done::after{content:' · fatto';text-decoration:none;display:inline-block;margin-left:4px;font-weight:400}
 .stage{max-width:1240px;margin:0 auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+#keysHelp{flex-basis:100%}
+@media(max-width:860px){
+#host .bar{padding:8px 12px;gap:8px}#host .bar h2{display:none}#host .code b{font-size:22px}
+#host .modes{padding:8px 10px}#host .stage{padding:10px 8px;gap:12px}
+#host .board{padding:12px;gap:10px;border-radius:16px}#host .stagebox{padding:12px;gap:8px}#host .stagebox .big{font-size:22px}
+#host .round .big{font-size:22px}#hHow{font-size:13px;margin:0}#host .status{min-height:0;padding:12px}#host .status .big{font-size:30px}
+#host .answer{font-size:18px}#hInfo{font-size:14px!important}
+#host{padding-bottom:190px}#hCtrls{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);padding:8px 10px 6px;box-shadow:0 -6px 16px rgba(0,0,0,.25);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:2px solid var(--line)}
+#hCtrls button{padding:8px 4px;font-size:15px;min-height:44px}#keysHelp{grid-column:1/-1;font-size:12px}
+#host .scores{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#host .team{padding:6px 8px;gap:6px;grid-template-columns:auto minmax(0,1fr)}
+#host .team .pts{font-size:24px}#host .team .nm{font-size:15px}#host .team .adj{grid-column:1/-1}
+#hSpot{display:none!important}
+}
 .board{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:16px;align-content:start}
 .round{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .round .big{font-size:28px}
@@ -158,13 +171,16 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
       </div>
       <div class="status" id="hStatus"><span class="big" id="hBig">Pronti?</span><span id="hSub"></span></div>
       <div class="answer" id="hAns" hidden></div>
-      <div class="ctrls">
+      <div class="ctrls" id="hCtrls">
         <button class="go" id="bOpen">Via!</button>
         <button class="ok" id="bOk" disabled>Giusto</button>
         <button class="ko" id="bKo" disabled>Sbagliato</button>
         <button class="ok" id="bCheck" hidden>Verifica gli anni</button>
         <button id="bReveal">Mostra risposta</button>
         <button id="bNext">Brano successivo</button>
+        <button id="bPl" hidden>▶ Riproduci</button>
+        <button id="bPa" hidden>❚❚ Pausa</button>
+        <span class="small" id="keysHelp">Tasti: Spazio Via · G Giusto · S Sbagliato · R Risposta · N Successivo · K Karaoke · P Riproduci · O Pausa</span>
       </div>
       <div class="kar" id="hKar" hidden>
         <span class="big" id="kTitle">Facciamo il karaoke?</span>
@@ -546,6 +562,7 @@ function renderHost(){
   $('hAns').hidden=S.ph!=='rev';$('hAns').textContent=S.ans;
   spHookRender();
   $('bShowSc').textContent=S.showSc?'Punteggi VISIBILI sul tabellone · premi per nasconderli':'Punteggi nascosti al pubblico · premi per mostrarli sul tabellone';$('bShowSc').style.background=S.showSc?'var(--sun)':'';$('bShowSc').style.color=S.showSc?'#1b1412':'';
+  $('bPl').hidden=$('bPa').hidden=!spOn()||window.innerWidth>860;
   $('genRow').hidden=!!m.audio;$('bFind').hidden=!spOn();
   $('bOpen').disabled=S.ph!=='wait';
   $('bOk').hidden=$('bKo').hidden=!!m.anno;$('bCheck').hidden=!m.anno;
@@ -879,6 +896,11 @@ $('spIn').addEventListener('change',()=>{store.set('spin',$('spIn').checked);if(
 $('spLogin').onclick=spLogin;
 $('spOut').onclick=()=>{sdkFail('');sdk.state='off';spTok=null;store.set('sptok',null);spRender();sdkRender()};
 $('spImport').onclick=spImport;
+$('bPl').onclick=()=>$('spPlayB').click();$('bPa').onclick=()=>$('spPauseB').click();
+addEventListener('resize',()=>{if(S&&!$('host').hidden){$('bPl').hidden=$('bPa').hidden=!spOn()||window.innerWidth>860}});
+document.addEventListener('keydown',e=>{if($('host').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+  const map={' ':'bOpen',g:'bOk',s:'bKo',r:'bReveal',n:'bNext',k:'kYes',p:'bPl',o:'bPa'};const id=map[e.key.toLowerCase()];if(!id)return;const b=$(id);
+  if(!b||b.disabled||(id!=='bPl'&&id!=='bPa'&&b.offsetParent===null)||((id==='bPl'||id==='bPa')&&!spOn()))return;e.preventDefault();b.click()});
 $('spPlayB').onclick=()=>{if(S&&S.waitPlay){S.waitPlay=false;renderHost();pub()}spResume()};
 $('spPauseB').onclick=()=>spPause();
 $('spRestart').onclick=()=>spPlay(true);

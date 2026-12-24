@@ -97,6 +97,10 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra pu
 - risposta **sbagliata**: la musica resta in pausa e il conduttore la fa ripartire con **▶ Riproduci**, dal punto in cui si era fermata (il conto alla rovescia aspetta);
 - «Brano successivo» **sfuma** la musica in 5 secondi, poi la mette in pausa e riporta il volume com'era.
 
+**Conduttore con vMix sullo stesso schermo:** se la finestra del conduttore è stretta (metà schermo), la pagina passa alla versione compatta con i pulsanti principali sempre visibili in basso. In alternativa: Ctrl + − in Chrome (67–75%).
+
+**Scorciatoie da tastiera** (schermo del conduttore): Spazio = Via · G = Giusto · S = Sbagliato · R = Mostra risposta · N = Brano successivo · K = Karaoke · P = Riproduci · O = Pausa. Non funzionano mentre stai scrivendo in un campo.
+
 **Extra** (si attivano e disattivano in «Squadre e punti»):
 - **Conto alla rovescia** dopo il «Via!» (30 secondi di partenza, 0 = senza limite): si ferma quando qualcuno si prenota e riparte se la risposta è sbagliata. Se nessuno si prenota in tempo: «Tempo scaduto!», nessun punto.
 - **Effetti sonori sul tabellone**: via, prenotazione, giusto, sbagliato, jolly, ultimi 5 secondi, tempo scaduto, vittoria. Se il browser blocca l'audio, sul tabellone compare «Attiva i suoni».
