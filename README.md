@@ -85,7 +85,7 @@ La serata è divisa in fasi e si passa dall'una all'altra con i pulsanti gialli 
 | Anni 80 · 90 · 2000 | Il tabellone mostra il decennio come indizio: bisogna dire titolo e cantante. |
 | Musica italiana | Solo canzoni italiane dagli anni '50 a oggi: bisogna dire titolo e cantante. |
 
-In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1 e la squadra è fuori per quel brano.
+In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1, ma la squadra può prenotarsi di nuovo sullo stesso brano.
 
 **Codice fisso e vMix** (pannello «Codice partita e vMix» nello schermo del conduttore):
 - scegli un codice fisso, per esempio `CASA`: resta sempre quello, anche con «Squadre nuove», quindi il link del tabellone non cambia mai;
@@ -101,7 +101,7 @@ In tutti i giochi: giusta +1 (+2 con il jolly), sbagliata −1 e la squadra è f
 **Punti**
 - I punteggi li vede solo il conduttore. Sul tabellone ci sono solo i nomi delle squadre e chi ha il jolly attivo: è il conduttore a decidere quando mostrare i punteggi, con il pulsante sopra le squadre (anche a fine partita).
 - Risposta giusta **+1**, con il jolly attivo in quel gioco **+2**.
-- Risposta sbagliata **−1**, anche con il jolly, e la squadra è fuori per quel brano.
+- Risposta sbagliata **−1**, anche con il jolly, ma la squadra **non è esclusa**: può prenotarsi di nuovo sullo stesso brano (nello spareggio invece chi sbaglia lascia la risposta agli altri).
 - Ogni squadra ha **un solo jolly per tutta la partita**: vale per un intero gioco.
 - Con i pulsanti + e − accanto ai punteggi puoi correggere a mano.
 
