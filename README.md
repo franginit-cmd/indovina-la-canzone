@@ -157,3 +157,9 @@ Dopo il titolo, tutti i campi sono facoltativi. L'indizio compare sullo schermo:
 ## Indovina l'anno
 
 Tutte le squadre si prenotano e, in ordine di prenotazione, dicono un anno. Nel tuo schermo c'è una riga per squadra: scrivi l'anno e premi Invio, e appare subito sul tabellone. Quando hanno risposto tutte le squadre in gioco, il gioco mostra l'anno giusto e mette in risalto solo chi ha indovinato o ci è andato più vicino: 1 punto (2 con il jolly). A pari distanza (per esempio un anno in più e un anno in meno) il punto va a tutte e due. Nessun punto in meno. «Verifica ora» chiude il brano anche se manca qualche squadra.
+
+## Brani sempre diversi
+
+- «Genera brani a caso» non ripropone i brani usciti nelle ultime partite (il gioco li ricorda in questo browser). Quando una raccolta è finita ricomincia, senza i brani dell'ultima volta.
+- Con «Nuova partita» ogni gioco riceve da solo una lista nuova. Le liste scritte da te restano come sono.
+- Giro di prova: «Cambia brano» pesca un altro brano facile; puoi anche scriverlo tu nel campo.

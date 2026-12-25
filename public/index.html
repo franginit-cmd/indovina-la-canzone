@@ -156,7 +156,7 @@ details.set summary{font-weight:700;cursor:pointer;min-height:32px}
         <div id="stLobby"><div id="stQr"></div><p style="margin:0;font-size:18px">I giocatori inquadrano il QR code oppure aprono <b id="stUrl"></b> sul telefono, scelgono <b>Telefono</b>, inseriscono il codice <b id="stCode"></b> e scelgono la squadra. Accanto vedi quanti telefoni ha ogni squadra.</p><p class="small" style="color:#b6a69a">Se proietti in sala, apri il tabellone con il pulsante giallo in alto.</p></div>
         <div id="stNomi"><p style="margin:0;font-size:18px">Sui telefoni compare la domanda «Volete cambiare il nome della squadra?». Il nome salvato da un giocatore cambia subito per tutti; puoi correggerlo anche tu in «Squadre e punti».</p></div>
         <ol class="rules" id="stRules"></ol>
-        <div id="stProva"><label for="prova" style="font-weight:600">Brano del giro di prova (scegline uno facile)</label><input id="prova" value="Jingle Bells - canzone tradizionale" spellcheck="false"><p class="small" style="color:#b6a69a;margin:6px 0 0">Formato come la lista: Titolo - Artista | link Spotify. I punti del giro di prova non contano.</p></div>
+        <div id="stProva"><label for="prova" style="font-weight:600">Brano del giro di prova (scegline uno facile)</label><div class="ctrls" style="flex-wrap:nowrap;gap:8px"><input id="prova" value="Jingle Bells - canzone tradizionale" spellcheck="false" style="flex:1"><button id="provaNew" style="white-space:nowrap">Cambia brano</button></div><p class="small" style="color:#b6a69a;margin:6px 0 0">Formato come la lista: Titolo - Artista | link Spotify. I punti del giro di prova non contano.</p></div>
         <div id="stFine"><div class="rank" id="stRank"></div><p id="stTie" style="font-size:18px;margin:10px 0 0"></p><div id="stAw" style="display:grid;gap:4px;font-size:17px;margin-top:10px"></div></div>
         <div id="stSp"><span class="big" id="spBig2"></span><p id="spSub2" style="font-size:18px;margin:6px 0 0"></p></div>
       </div>
@@ -540,7 +540,7 @@ async function startHost(){
   gr.onConnection(c=>{$('hConn').textContent=c?'Collegato':'Ricollegamento…'});
   gr.onPeers(onHostPeers);pub();
 }
-function loadList(){const m=MI(S.mode);$('songs').value=S.lists[S.mode]??m.ex;
+function loadList(){const m=MI(S.mode);if(!String(S.lists[S.mode]??'').trim()&&(window.BANK||{})[m.id]){const g=genFor(m.id,genN());if(g){S.lists[S.mode]=g.text;S.genM=S.genM||{};S.genM[m.id]=true}}$('songs').value=S.lists[S.mode]??m.ex;
   $('songsLbl').textContent=m.yr?'Una riga per brano: Titolo - Artista | anno':m.audio?'Risposte (una per file, nello stesso ordine)':'Una riga per brano: risposta | link Spotify | indizio (facoltativi)';
   $('songsHelp').textContent=m.audio?'Le righe si riempiono da sole con i nomi dei file; puoi correggerle.':(S.lists[S.mode]==null?'Brani di esempio, da sostituire con i tuoi. ':'')+'Link: su Spotify, tre puntini sul brano → Condividi → Copia link.';
   $('sumSongs').textContent='Brani: '+m.n}
@@ -590,6 +590,7 @@ function renderHost(){
   $('kShow').hidden=!(S.kar===1&&S.kt&&S.kt.done&&S.vote&&!kRes());
   {const vc={};for(const t of Object.values(S.kv||{}))vc[t]=(vc[t]||0)+1;$('kVotes').textContent=S.vote?(S.kt&&S.kt.done?'Hanno votato '+Object.keys(S.kv||{}).length+' su '+kElig()+' · ':'')+'Voti: '+(Object.keys(vc).length?Object.entries(vc).map(([t,n])=>(S.teams[t]?.n||'')+' '+n).join(' · '):'nessuno ancora'):''}
   $('genEd').value=S.ed==='senior'?'senior':'giovani';
+  if(S.prova&&document.activeElement!==$('prova')&&$('prova').value!==S.prova)$('prova').value=S.prova;
   $('hostUrl').textContent=location.origin+'/?c='+S.code+'#schermo';$('boardUrl').textContent=location.origin+'/?c='+S.code+'&vmix=1#tabellone';if(document.activeElement!==$('fixCode'))$('fixCode').value=S.code;
   $('hLeft').textContent=spg?'':L.length?`Brano ${i+1} di ${L.length}`:(m.audio?'Carica i file audio qui accanto':'Aggiungi i brani qui accanto');
   $('hHint').hidden=!(cur&&cur.h);$('hHint').textContent=cur&&cur.h?cur.h:'';
@@ -693,7 +694,10 @@ setInterval(()=>{if(!S||S.kar!==1||!S.kt||S.kt.done||S.ph!=='rev')return;S.kt.le
 $('kNo').onclick=()=>$('bNext').click();
 $('kEnd').onclick=()=>$('bNext').click();
 $('bNext').addEventListener('click',()=>{if(vmKarOn){vmKarOn=false;vmix('board')}});
-function newMatch(){S.seenT=[];S.rkAt=0;S.fs=0;S.played={};S.stats={};S.karTot={};S.kv={};S.showSc=false;S.spSong=null;S.spUsed=[];S.scores=S.teams.map(()=>0);S.idxs={};S.jolly={};S.manche=1;S.mStarted=false;S.sp=null;S.tie=[];S.champ=null;S.stage='lobby';resetRound();setPh('wait')}
+function isGen(id){const g=(S.genM||{})[id];if(g!=null)return g;const t=S.lists[id];if(t==null||t===MI(id).ex)return true;const B=new Set(String((window.BANK||{})[id]||'').split('\n').map(x=>x.trim()));return String(t).split('\n').map(x=>x.trim()).filter(Boolean).every(x=>B.has(x))}
+function newMatch(){for(const x of MODES)if((window.BANK||{})[x.id]&&isGen(x.id)){S.lists[x.id]=null;if(S.genM)delete S.genM[x.id];if(x.id===S.mode)$('songs').value=''}
+  S.prova=pickProva();if($('prova'))$('prova').value=S.prova;setTimeout(()=>{if(S){loadList();renderHost();pub();save()}},0);
+  S.seenT=[];S.rkAt=0;S.fs=0;S.played={};S.stats={};S.karTot={};S.kv={};S.showSc=false;S.spSong=null;S.spUsed=[];S.scores=S.teams.map(()=>0);S.idxs={};S.jolly={};S.manche=1;S.mStarted=false;S.sp=null;S.tie=[];S.champ=null;S.stage='lobby';resetRound();setPh('wait')}
 let resetArm=0;$('bReset').onclick=()=>{if(!resetArm){resetArm=1;$('bReset').textContent='Sicuro? Premi di nuovo';setTimeout(()=>{resetArm=0;$('bReset').textContent='Nuova partita (azzera punti e jolly)'},4000);return}resetArm=0;$('bReset').textContent='Nuova partita (azzera punti e jolly)';newMatch()};
 $('hScores').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const k=+b.dataset.a;S.scores[k]=(S.scores[k]||0)+ +b.dataset.d;renderHost();pub();save()};
 $('bShowSc').onclick=()=>{S.showSc=!S.showSc;renderHost();pub();save()};
@@ -701,8 +705,11 @@ $('hScores').addEventListener('click',e=>{const b=e.target.closest('button[data-
 $('tEdit').addEventListener('change',e=>{const m=e.target.id.match(/^t([cn])(\d)$/);if(!m)return;const t=S.teams[+m[2]];if(m[1]==='c')t.c=e.target.value;else t.n=e.target.value.trim()||t.n;renderHost();pub();save()});
 $('tEdit').addEventListener('click',e=>{if(e.target.id==='tAdd'&&S.teams.length<6){S.teams.push({n:'Squadra '+(S.teams.length+1),c:COLORS[S.teams.length]});S.scores.push(0)}
   else if(e.target.id==='tDel'&&S.teams.length>2){S.teams.pop();S.scores.pop();S.lock=S.lock.filter(k=>k<S.teams.length);S.q=S.q.filter(x=>x.team<S.teams.length)}else return;renderHost();pub();save()});
-$('songs').addEventListener('input',()=>{if(S){renderHost();save()}});
-$('prova').addEventListener('input',()=>{if(S){renderHost();pub()}});
+$('songs').addEventListener('input',()=>{if(S){S.genM=S.genM||{};S.genM[S.mode]=false;renderHost();save()}});
+function pickProva(){const raw=(window.BANK||{}).famose||'';let L=raw.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return'Jingle Bells - canzone tradizionale';
+  if(S&&S.ed==='senior'){const o=L.filter(x=>eraOf(x)!=='d');if(o.length)L=o}const cur=S&&S.prova;const c=L.filter(x=>x!==cur&&!String(S&&S.lists&&S.lists.famose||'').includes(x));const P=c.length?c:L;const x=P[Math.floor(Math.random()*P.length)];try{const U=store.get('used',{});U.famose=[...(U.famose||[]),x].slice(-400);store.set('used',U)}catch(e){}return x}
+$('prova').addEventListener('input',()=>{if(S){S.prova=$('prova').value;save();renderHost();pub()}});
+$('provaNew').onclick=()=>{if(!S)return;if(S.ph!=='wait'){if(spOn())spPause();resetRound();setPh('wait')}S.prova=pickProva();$('prova').value=S.prova;save();renderHost();pub()};
 
 /* --- fasi della serata --- */
 let endArm=0;
@@ -932,7 +939,7 @@ async function spImport(){
     if(!j.next)break}
   if(!out.length){$('spStat').textContent='La playlist è vuota.';return}
   if($('spMix').checked)for(let i=out.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[out[i],out[k]]=[out[k],out[i]]}
-  $('songs').value=out.join('\n');S.idxs[S.mode]=0;resetRound();setPh('wait');
+  $('songs').value=out.join('\n');S.genM=S.genM||{};S.genM[S.mode]=false;S.idxs[S.mode]=0;resetRound();setPh('wait');
   $('spStat').textContent=`Importati ${out.length} brani in «${MI(S.mode).n}». L'anno indicato è quello dell'album su Spotify: per le raccolte può essere sbagliato.`;
 }
 const spCache={},spLast={};
@@ -950,15 +957,21 @@ function renderInfo(cur){const el=$('hInfo');if(!cur||!cur.t){el.hidden=true;ret
   if(!cur.y&&!mt&&spOn()&&!metaTried[S.mode+'|'+cur.t]){metaTried[S.mode+'|'+cur.t]=1;spFind(cur.t).catch(()=>{})}}
 const spMeta={},metaTried={};
 $('genEd').onchange=()=>{S.ed=$('genEd').value;save();renderHost()};
-$('bGen').onclick=()=>{const raw=(window.BANK||{})[S.mode];if(!raw){$('genMsg').textContent='Per questo gioco non c\'è una raccolta: servono i tuoi file audio.';return}
-  const L=raw.split('\n').map(x=>x.trim()).filter(Boolean);for(let i=L.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[L[i],L[k]]=[L[k],L[i]]}
-  const n=Math.max(3,Math.min(L.length,Math.round(Number($('genN').value)||10)));
+/* Genera: pesca dalla raccolta evitando i brani usati di recente (salvati in questo browser). */
+function genFor(id,n){const raw=(window.BANK||{})[id];if(!raw)return null;
+  const all=raw.split('\n').map(x=>x.trim()).filter(Boolean),U=store.get('used',{}),used=new Set(U[id]||[]);
+  let L=all.filter(x=>!used.has(x));n=Math.max(3,Math.min(all.length,n||10));let fresh=true;
+  if(L.length<n){const last=new Set((U[id]||[]).slice(-n));L=all.filter(x=>!last.has(x));U[id]=[...last];fresh=false}
+  for(let i=L.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[L[i],L[k]]=[L[k],L[i]]}
   const pick=edPick(L,n),isK=x=>/\|\s*karaoke\s*(\||$)/i.test(x);
-  if(!MI(S.mode).ka&&!pick.some(isK)){const ks=L.filter(x=>isK(x)&&!pick.includes(x));if(ks.length){const k=ks.find(x=>eraOf(x)!=='d')&&S.ed==='senior'?ks.find(x=>eraOf(x)!=='d'):ks[0];
+  if(!MI(id).ka&&!pick.some(isK)){const ks=[...L,...all].filter(x=>isK(x)&&!pick.includes(x));if(ks.length){const k=S.ed==='senior'&&ks.find(x=>eraOf(x)!=='d')||ks[0];
     let j=pick.findIndex(x=>(eraOf(x)==='d')===(eraOf(k)==='d'));if(j<0)j=Math.floor(Math.random()*pick.length);pick[j]=k}}
-  const nd=pick.filter(x=>eraOf(x)==='d').length;
-  $('songs').value=pick.join('\n');S.idxs[S.mode]=0;resetRound();setPh('wait');
-  $('genMsg').textContent=`Edizione ${S.ed==='senior'?'Senior':'Giovani'}: ${n} brani a caso, ${n-nd} prima del 2000 e ${nd} dopo.`+(spOn()?' Al «Via!» il gioco li cerca da solo su Spotify.':' Collega Spotify per farli partire da soli, oppure falli partire tu.')};
+  U[id]=[...(U[id]||[]),...pick].slice(-400);store.set('used',U);
+  return{text:pick.join('\n'),n:pick.length,nd:pick.filter(x=>eraOf(x)==='d').length,left:all.length-new Set(U[id]).size,fresh}}
+function genN(){return Math.round(Number($('genN').value)||10)}
+$('bGen').onclick=()=>{const g=genFor(S.mode,genN());if(!g){$('genMsg').textContent='Per questo gioco non c\'è una raccolta: servono i tuoi file audio.';return}
+  $('songs').value=g.text;S.genM=S.genM||{};S.genM[S.mode]=true;S.idxs[S.mode]=0;resetRound();setPh('wait');
+  $('genMsg').textContent=`Edizione ${S.ed==='senior'?'Senior':'Giovani'}: ${g.n} brani a caso, ${g.n-g.nd} prima del 2000 e ${g.nd} dopo.`+(g.fresh?` Nessuno di questi è uscito nelle ultime partite (ne restano ${g.left} mai usciti).`:' La raccolta era finita: ricomincio, senza i brani dell\'ultima volta.')+(spOn()?' Al «Via!» il gioco li cerca da solo su Spotify.':' Collega Spotify per farli partire da soli, oppure falli partire tu.')};
 $('bFind').onclick=async()=>{const lines=$('songs').value.split('\n');let found=0,miss=[];$('bFind').disabled=true;
   for(let i=0;i<lines.length;i++){const l=lines[i].trim();if(!l||/open\.spotify\.com\/track\//.test(l))continue;
     $('genMsg').textContent=`Cerco ${i+1} di ${lines.length}…`;const id=await spFind(parse(l).t);

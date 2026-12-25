@@ -51,7 +51,35 @@ Brividi - Mahmood, Blanco | 2022 | karaoke
 Ciao ciao - La Rappresentante di Lista | 2022 | karaoke
 Supereroi - Mr. Rain | 2023 | karaoke
 La noia - Angelina Mango | 2024 | karaoke
-Roma-Bangkok - Baby K, Giusy Ferreri | 2015 | karaoke`,
+Roma-Bangkok - Baby K, Giusy Ferreri | 2015 | karaoke
+Satisfaction - The Rolling Stones | 1965
+Hey Jude - The Beatles | 1968
+Stayin' Alive - Bee Gees | 1977
+Y.M.C.A. - Village People | 1978
+I Will Survive - Gloria Gaynor | 1978
+Africa - Toto | 1982
+Every Breath You Take - The Police | 1983
+Careless Whisper - George Michael | 1984
+We Are the World - USA for Africa | 1985
+Sweet Child O' Mine - Guns N' Roses | 1987
+Nothing Else Matters - Metallica | 1991
+Smells Like Teen Spirit - Nirvana | 1991
+Wonderwall - Oasis | 1995
+Macarena - Los del Río | 1995
+My Heart Will Go On - Céline Dion | 1997
+Torn - Natalie Imbruglia | 1997
+Can't Stop the Feeling! - Justin Timberlake | 2016
+Shallow - Lady Gaga, Bradley Cooper | 2018
+Dance Monkey - Tones and I | 2019
+Watermelon Sugar - Harry Styles | 2019
+Nel blu dipinto di blu - Domenico Modugno | 1958 | karaoke
+Ti amo - Umberto Tozzi | 1977 | karaoke
+Sarà perché ti amo - Ricchi e Poveri | 1981 | karaoke
+Vita spericolata - Vasco Rossi | 1983 | karaoke
+La solitudine - Laura Pausini | 1993 | karaoke
+Certe notti - Ligabue | 1995 | karaoke
+Andiamo a comandare - Fabio Rovazzi | 2016 | karaoke
+Occidentali's Karma - Francesco Gabbani | 2017 | karaoke`,
 
   strumentali: `
 Oxygène (Part IV) - Jean-Michel Jarre | 1976
@@ -157,7 +185,26 @@ Uptown Funk - Mark Ronson, Bruno Mars | 2014
 Somebody That I Used to Know - Gotye | 2011
 Get Lucky - Daft Punk | 2013
 Feel Good Inc. - Gorillaz | 2005
-Zitti e buoni - Måneskin | 2021 | karaoke`,
+Zitti e buoni - Måneskin | 2021 | karaoke
+Billie Jean - Michael Jackson | 1983
+Sweet Dreams (Are Made of This) - Eurythmics | 1983
+Take On Me - a-ha | 1985
+Livin' on a Prayer - Bon Jovi | 1986
+Final Countdown - Europe | 1986
+Owner of a Lonely Heart - Yes | 1983
+Money for Nothing - Dire Straits | 1985
+Born in the U.S.A. - Bruce Springsteen | 1984
+Highway to Hell - AC/DC | 1979
+Hotel California - Eagles | 1976
+Stairway to Heaven - Led Zeppelin | 1971
+Wannabe - Spice Girls | 1996
+Crazy in Love - Beyoncé | 2003
+Toxic - Britney Spears | 2003
+Bad Romance - Lady Gaga | 2009
+Believer - Imagine Dragons | 2017
+Albachiara - Vasco Rossi | 1979 | karaoke
+L'italiano - Toto Cutugno | 1983 | karaoke
+Gioca jouer - Claudio Cecchetto | 1981`,
 
   anno: `
 Volare - Domenico Modugno | 1958 | karaoke
@@ -271,7 +318,25 @@ Supereroi - Mr. Rain | 2023
 Tutto molto interessante - Fabio Rovazzi | 2016
 Riccione - Thegiornalisti | 2017
 Occidentali's Karma - Francesco Gabbani | 2017
-La noia - Angelina Mango | 2024`,
+La noia - Angelina Mango | 2024
+Volare - Domenico Modugno | 1958
+Nessuno mi può giudicare - Caterina Caselli | 1966
+La bambola - Patty Pravo | 1968
+Il mio canto libero - Lucio Battisti | 1972
+Una donna per amico - Lucio Battisti | 1978
+Splendido splendente - Donatella Rettore | 1979
+Self Control - Raf | 1984
+Una storia importante - Eros Ramazzotti | 1985
+Vacanze romane - Matia Bazar | 1983
+Gli anni - 883 | 1995
+Sei un mito - 883 | 1993
+Vivo per lei - Andrea Bocelli, Giorgia | 1995
+Mi fido di te - Jovanotti | 2005
+Sere nere - Tiziano Ferro | 2006
+Rotolando verso sud - Negramaro | 2005
+Soldi - Mahmood | 2019
+Zitti e buoni - Måneskin | 2021
+Brividi - Mahmood, Blanco | 2022`,
 
   cantante: `
 Bad Guy - Billie Eilish | 2019
@@ -308,7 +373,25 @@ Per Elisa - Alice | 1981 | karaoke
 My Way - Frank Sinatra | 1969
 Respect - Aretha Franklin | 1967
 Jailhouse Rock - Elvis Presley | 1957
-La vie en rose - Édith Piaf | 1947`,
+La vie en rose - Édith Piaf | 1947
+Thriller - Michael Jackson | 1982
+Like a Prayer - Madonna | 1989
+I Will Always Love You - Whitney Houston | 1992
+Bohemian Rhapsody - Queen | 1975
+Your Song - Elton John | 1970
+Imagine - John Lennon | 1971
+Hello - Adele | 2015
+Diamonds - Rihanna | 2012
+Uptown Funk - Mark Ronson, Bruno Mars | 2014
+Perfect - Ed Sheeran | 2017
+Azzurro - Adriano Celentano | 1968 | karaoke
+Albachiara - Vasco Rossi | 1979 | karaoke
+Gloria - Umberto Tozzi | 1979 | karaoke
+Una donna per amico - Lucio Battisti | 1978 | karaoke
+La donna cannone - Francesco De Gregori | 1983 | karaoke
+Notte prima degli esami - Antonello Venditti | 1984 | karaoke
+Zitti e buoni - Måneskin | 2021 | karaoke
+Soldi - Mahmood | 2019 | karaoke`,
 
   decenni: `
 Take On Me - a-ha | 1985 | indizio: anni '80
