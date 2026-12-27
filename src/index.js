@@ -38,6 +38,8 @@ export class Game extends DurableObject {
       .map((ws) => ws.deserializeAttachment())
       .filter(Boolean);
     server.send(JSON.stringify({ t: "peers", list }));
+    // Brani già usciti in questa partita (codice fisso): servono a non ripeterli tra una serata e l'altra.
+    try { server.send(JSON.stringify({ t: "used", list: (await this.ctx.storage.get("used")) || [] })); } catch {}
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -46,6 +48,13 @@ export class Game extends DurableObject {
     let msg;
     try { msg = JSON.parse(message); } catch { return; }
     if (msg?.t === "ping") { ws.send('{"t":"pong"}'); return; }
+    if (msg?.t === "used" && Array.isArray(msg.add)) {
+      const add = msg.add.filter((x) => typeof x === "string").map((x) => x.slice(0, 120)).slice(0, 60);
+      if (!add.length) return;
+      const old = (await this.ctx.storage.get("used")) || [];
+      await this.ctx.storage.put("used", [...old, ...add].slice(-2000));
+      return;
+    }
     if (msg?.t !== "pr" || typeof msg.pr !== "object" || msg.pr === null) return;
     const att = ws.deserializeAttachment() || {};
     const next = { id: att.id, pr: msg.pr, at: Date.now() };

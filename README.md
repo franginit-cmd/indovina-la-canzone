@@ -160,6 +160,8 @@ Tutte le squadre si prenotano e, in ordine di prenotazione, dicono un anno. Nel 
 
 ## Brani sempre diversi
 
-- «Genera brani a caso» non ripropone i brani usciti nelle ultime partite (il gioco li ricorda in questo browser). Quando una raccolta è finita ricomincia, senza i brani dell'ultima volta.
+- «Genera brani a caso» non ripropone i brani già usciti, in nessun gioco: il gioco li ricorda sul server della partita (con il codice fisso), quindi vale anche tra una serata e l'altra e su un altro computer o telefono. Nella stessa partita una canzone non compare in due giochi diversi. Quando una raccolta è finita ricomincia, senza i brani più recenti.
+- «Genera» a gioco iniziato cambia solo i brani che mancano: quelli già fatti restano e il conto «Brano X di N» continua.
+- Arrivati all'ultimo brano, «Brano successivo» aggiunge da solo 10 brani nuovi invece di ripetere l'ultimo.
 - Con «Nuova partita» ogni gioco riceve da solo una lista nuova. Le liste scritte da te restano come sono.
 - Giro di prova: «Cambia brano» pesca un altro brano facile; puoi anche scriverlo tu nel campo.
