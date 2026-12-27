@@ -156,7 +156,7 @@ Dopo il titolo, tutti i campi sono facoltativi. L'indizio compare sullo schermo:
 
 ## Indovina l'anno
 
-Ogni squadra scrive l'anno sul telefono e lo invia (una risposta per squadra). Sul tabellone, finché non hanno risposto tutti, si vede solo ✓ accanto a chi ha risposto: nessuno può copiare. Per una squadra senza telefono scrivi tu l'anno nella sua riga e premi Invio. Quando hanno risposto tutte (o finisce il tempo), il tabellone mostra tutti gli anni, dal più vicino al più lontano, e mette in risalto chi ha indovinato o ci è andato più vicino: 1 punto (2 con il jolly). A pari distanza il punto va a tutte e due. Nessun punto in meno.
+Ogni squadra scrive l'anno sul telefono e lo invia (una risposta per squadra). Sul tabellone, finché non hanno risposto tutti, si vede solo ✓ accanto a chi ha risposto: nessuno può copiare. Per una squadra senza telefono scrivi tu l'anno nella sua riga e premi Invio. Quando hanno risposto tutte (o finisce il tempo), il tabellone mostra tutti gli anni, dal più vicino al più lontano, e mette in risalto chi ha indovinato o ci è andato più vicino: 1 punto (2 con il jolly). Se più squadre indovinano o sono alla stessa distanza, il punto va a quella che ha inviato l'anno per prima. Nessun punto in meno.
 
 ## Brani sempre diversi
 
