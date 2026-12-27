@@ -181,5 +181,5 @@ Nella fase «Collegamento» spunta **Conduzione automatica**. Tu porti i giocato
 - In «Indovina l'anno» si scrive l'anno sul telefono, come sempre.
 - Il gioco parte da solo, mostra la risposta, passa al brano successivo e, dopo «Brani per ogni gioco» (5, impostabili), al gioco successivo. Ogni due giochi mostra la classifica, alla fine fa la premiazione passo per passo e, se c'è parità, lo spareggio (anche quello a 4 risposte).
 - «Continua la canzone» viene saltato, perché serve qualcuno che giudichi.
-- Karaoke automatico (si può togliere): una volta per gioco, sul primo brano da karaoke indovinato. I telefoni dicono a ogni squadra quando tocca a lei e contano i secondi; alla fine si vota dal telefono e il tabellone mostra il risultato.
+- Karaoke automatico (si può togliere): sui brani da karaoke il gioco chiede «Facciamo il karaoke?» e tutti votano Sì o No dal telefono (20 secondi, decide la maggioranza; a parità niente karaoke). Al massimo un karaoke per gioco. I telefoni dicono a ogni squadra quando tocca a lei e contano i secondi; alla fine si vota dal telefono e il tabellone mostra il risultato.
 - In qualsiasi momento puoi premere «Ferma l'automatica» e continuare tu, oppure «Riprendi l'automatica».
