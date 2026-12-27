@@ -173,3 +173,12 @@ Solo canzoni italiane. Il conduttore controlla le parole con il testo su Spotify
 **Karaoke solo con il testo:** in ogni gioco c'è «Senza testo: niente karaoke». Se un brano su Spotify non ha il testo, premilo: per quel brano il karaoke non si può avviare, ora e nelle partite successive, e «Genera» non lo sceglie più come brano da karaoke.
 
 **Pulsante PRENOTA:** la prenotazione parte appena il dito tocca il pulsante, anche sul bordo.
+
+## Conduzione automatica
+
+Nella fase «Collegamento» spunta **Conduzione automatica**. Tu porti i giocatori fino alle regole, poi fa tutto il gioco:
+- a ogni brano sui telefoni (e sul tabellone) compaiono **4 risposte**: titolo, oppure cantante in «Indovina il cantante». Il punto va alla squadra **più veloce a rispondere giusto** (+1, +2 con il jolly); chi sbaglia −1. Una risposta per squadra.
+- In «Indovina l'anno» si scrive l'anno sul telefono, come sempre.
+- Il gioco parte da solo, mostra la risposta, passa al brano successivo e, dopo «Brani per ogni gioco» (5, impostabili), al gioco successivo. Ogni due giochi mostra la classifica, alla fine fa la premiazione passo per passo e, se c'è parità, lo spareggio (anche quello a 4 risposte).
+- «Continua la canzone» e il karaoke vengono saltati, perché serve qualcuno che giudichi.
+- In qualsiasi momento puoi premere «Ferma l'automatica» e continuare tu, oppure «Riprendi l'automatica».
