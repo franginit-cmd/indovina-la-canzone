@@ -169,3 +169,5 @@ Tutte le squadre si prenotano e, in ordine di prenotazione, dicono un anno. Nel 
 ## Continua la canzone
 
 Solo canzoni italiane. Il conduttore controlla le parole con il testo su Spotify. Se un brano non ha il testo, durante il gioco premi «Senza testo: cambia brano»: al suo posto ne arriva un altro e quello senza testo non viene più proposto, su nessun dispositivo.
+
+**Karaoke solo con il testo:** in ogni gioco c'è «Senza testo: niente karaoke». Se un brano su Spotify non ha il testo, premilo: per quel brano il karaoke non si può avviare, ora e nelle partite successive, e «Genera» non lo sceglie più come brano da karaoke.

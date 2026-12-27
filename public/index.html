@@ -616,7 +616,7 @@ function renderHost(){
   $('bPl').hidden=$('bPa').hidden=!spOn()||window.innerWidth>860;
   $('genRow').hidden=!!m.audio;$('bFind').hidden=!spOn();
   $('bOpen').disabled=S.ph!=='wait';
-  $('bOk').hidden=$('bKo').hidden=!!(m.anno||m.yt);$('bNoLyr').hidden=!(S.mode==='continua'&&S.stage==='gioco');$('bCheck').hidden=!(m.anno||m.yt);
+  $('bOk').hidden=$('bKo').hidden=!!(m.anno||m.yt);$('bNoLyr').hidden=S.stage!=='gioco'||!cur;{const nl=cur&&noLyr().has(songKey(cur.t||''));$('bNoLyr').disabled=!!nl&&S.mode!=='continua';$('bNoLyr').textContent=S.mode==='continua'?'Senza testo: cambia brano':nl?'Segnato: senza testo':'Senza testo: niente karaoke'}$('bCheck').hidden=!(m.anno||m.yt);
   $('bOk').disabled=$('bKo').disabled=S.ph!=='buzz';
   $('bCheck').disabled=m.yt?!((S.ph==='open'||S.ph==='buzz')&&Object.keys(S.yg||{}).length):!(S.ph==='open'&&Object.keys(S.guess).length&&cur&&cur.y);
   renderYears(m,cur);
@@ -624,8 +624,8 @@ function renderHost(){
   $('hQLabel').textContent=m.anno?'Anni scritti dalle squadre':'Ordine delle prenotazioni';
   if(m.anno)$('hQueue').innerHTML=Object.entries(S.guess).map(([t,g])=>`<span style="background:${col(S.teams[t]?.c)}">${esc(S.teams[t]?.n||'?')}: ${S.ph==='rev'||S.ph==='wait'?g.y:'✓'}${S.ph==='rev'&&cur&&cur.y?' ('+(g.y===cur.y?'esatto':'±'+Math.abs(g.y-cur.y))+')':''}</span>`).join('')||'<span class="small" style="color:var(--mute)">nessuno</span>';
   else $('hQueue').innerHTML=S.q.map((x,k)=>`<span style="background:${col(S.teams[x.team].c)}">${k+1}. ${esc(x.nick)} · ${esc(S.teams[x.team].n)}</span>`).join('')||'<span class="small" style="color:var(--mute)">nessuna</span>';
-  $('hKar').hidden=S.ph!=='rev'||S.kar===0;$('kAsk').hidden=S.kar===1;$('kOn').hidden=S.kar!==1;
-  $('kTitle').textContent=S.kar===1?(S.kt?(S.kt.done?'Fine karaoke!':'Canta: '+(S.teams[S.kt.order[S.kt.i]]?.n||'')+' · '+S.kt.left+' s'+(S.kt.order[S.kt.i+1]!=null?' · poi '+(S.teams[S.kt.order[S.kt.i+1]]?.n||''):'')):'Karaoke! Tutti a cantare'):'Facciamo il karaoke?';
+  const noK=!!(cur&&noLyr().has(songKey(cur.t||'')));$('hKar').hidden=S.ph!=='rev'||S.kar===0;$('kAsk').hidden=S.kar===1;$('kOn').hidden=S.kar!==1;$('kYes').disabled=noK&&S.kar!==1;
+  $('kTitle').textContent=S.kar===1?(S.kt?(S.kt.done?'Fine karaoke!':'Canta: '+(S.teams[S.kt.order[S.kt.i]]?.n||'')+' · '+S.kt.left+' s'+(S.kt.order[S.kt.i+1]!=null?' · poi '+(S.teams[S.kt.order[S.kt.i+1]]?.n||''):'')):'Karaoke! Tutti a cantare'):noK?'Niente karaoke: questo brano non ha il testo su Spotify':'Facciamo il karaoke?';
   $('kSkip').hidden=!(S.kar===1&&S.kt&&!S.kt.done);$('kSkip').textContent=S.kt&&S.kt.order[S.kt.i+1]==null?'Chiudi il karaoke':'Prossima squadra';
   const counts=cnt(),canJ=S.stage!=='fine'&&S.stage!=='spareggio'&&!(S.stage==='gioco'&&S.mStarted);
   setHTML($('hScores'),S.teams.map((t,k)=>{const j=jl(k);const jb=j===1?`<button class="jb on" data-j="${k}" ${canJ?'':'disabled'} aria-label="Togli il jolly a ${esc(t.n)}">Jolly attivo ×2</button>`:j===2?`<button class="jb" disabled>Jolly usato</button>`:`<button class="jb" data-j="${k}" ${canJ?'':'disabled'} aria-label="Dai il jolly a ${esc(t.n)}">Dai il jolly</button>`;
@@ -976,13 +976,13 @@ function hookUsed(){gr.onUsed(mergeUsed);if(pendU.length){gr.addUsed(pendU);pend
 function noLyr(){return new Set(usedList().filter(k=>k.startsWith('x:')).map(k=>k.slice(2)))}
 function otherKeys(id){const o=new Set();for(const x of MODES)if(x.id!==id&&S.lists[x.id])for(const l of String(S.lists[x.id]).split('\n'))if(l.trim())o.add(songKey(l));return o}
 function genFor(id,n,keep){const raw=(window.BANK||{})[id];if(!raw)return null;keep=keep||[];
-  const all=raw.split('\n').map(x=>x.trim()).filter(Boolean),U=usedList(),used=new Set(U),oth=otherKeys(id),NL=id==='continua'?noLyr():new Set(),kk=new Set(keep.map(songKey));
+  const all=raw.split('\n').map(x=>x.trim()).filter(Boolean),U=usedList(),used=new Set(U),oth=otherKeys(id),NLA=noLyr(),NL=id==='continua'?NLA:new Set(),kk=new Set(keep.map(songKey));
   n=Math.max(1,Math.min(all.length-keep.length,n||10));
   const ok=x=>!oth.has(songKey(x))&&!kk.has(songKey(x))&&!NL.has(songKey(x));let L=all.filter(x=>ok(x)&&!used.has(songKey(x))),fresh=true;
   if(L.length<n){const rec=new Set(U.slice(-Math.max(30,n*3)));L=all.filter(x=>ok(x)&&!rec.has(songKey(x)));fresh=false;if(L.length<n)L=all.filter(ok);if(L.length<n)L=all.filter(x=>!kk.has(songKey(x)))}
   for(let i=L.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[L[i],L[k]]=[L[k],L[i]]}
   const pick=edPick(L,Math.min(n,L.length)),isK=x=>/\|\s*karaoke\s*(\||$)/i.test(x);
-  if(!MI(id).ka&&![...keep,...pick].some(isK)){const ks=L.filter(x=>isK(x)&&!pick.includes(x));if(ks.length){const k=S.ed==='senior'&&ks.find(x=>eraOf(x)!=='d')||ks[0];
+  if(!MI(id).ka&&![...keep,...pick].some(isK)){const ks=L.filter(x=>isK(x)&&!pick.includes(x)&&!NLA.has(songKey(x)));if(ks.length){const k=S.ed==='senior'&&ks.find(x=>eraOf(x)!=='d')||ks[0];
     let j=pick.findIndex(x=>(eraOf(x)==='d')===(eraOf(k)==='d'));if(j<0)j=Math.floor(Math.random()*pick.length);pick[j]=k}}
   markUsed(pick);const us=new Set(usedList());
   return{lines:pick,text:pick.join('\n'),n:pick.length,nd:pick.filter(x=>eraOf(x)==='d').length,left:all.filter(x=>!us.has(songKey(x))).length,fresh}}
@@ -995,7 +995,8 @@ $('bGen').onclick=()=>{
   if(!mid){S.idxs[S.mode]=0;resetRound();setPh('wait')}else{save();renderHost();pub()}
   if(mid){$('genMsg').textContent=`Cambiati i ${g.n} brani che mancano: i ${keep.length} già fatti restano e il conto continua.`;return}
   $('genMsg').textContent=`Edizione ${S.ed==='senior'?'Senior':'Giovani'}: ${g.n} brani a caso, ${g.n-g.nd} prima del 2000 e ${g.nd} dopo.`+(g.fresh?` Nessuno di questi è uscito nelle ultime partite (ne restano ${g.left} mai usciti).`:' La raccolta era finita: ricomincio, senza i brani dell\'ultima volta.')+(spOn()?' Al «Via!» il gioco li cerca da solo su Spotify.':' Collega Spotify per farli partire da soli, oppure falli partire tu.')};
-$('bNoLyr').onclick=async()=>{if(!S||S.mode!=='continua')return;const lines=$('songs').value.split('\n').map(x=>x.trim()).filter(Boolean),i=idx();if(!lines[i])return;
+$('bNoLyr').onclick=async()=>{if(!S)return;if(S.mode!=='continua'){const c=curSong();if(!c||!c.t)return;const k='x:'+songKey(c.t);mergeUsed([k]);if(gr&&gr.addUsed)gr.addUsed([k]);else pendU.push(k);
+    $('genMsg').textContent='«'+c.t+'» segnato senza testo: niente karaoke con questo brano, ora e nelle prossime partite.';renderHost();pub();return}const lines=$('songs').value.split('\n').map(x=>x.trim()).filter(Boolean),i=idx();if(!lines[i])return;
   const old=parse(lines[i]).t,k=songKey(lines[i]);mergeUsed(['x:'+k]);if(gr&&gr.addUsed)gr.addUsed(['x:'+k]);else pendU.push('x:'+k);
   const g=genFor('continua',1,lines);if(spOn())await spPause();
   if(g&&g.n){lines[i]=g.lines[0];$('songs').value=lines.join('\n');$('genMsg').textContent='Tolto «'+old+'» (senza testo, non lo ripropongo più). Al suo posto: «'+parse(g.lines[0]).t+'».'}
