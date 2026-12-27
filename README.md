@@ -156,7 +156,7 @@ Dopo il titolo, tutti i campi sono facoltativi. L'indizio compare sullo schermo:
 
 ## Indovina l'anno
 
-Tutte le squadre si prenotano e, in ordine di prenotazione, dicono un anno. Nel tuo schermo c'è una riga per squadra: scrivi l'anno e premi Invio, e appare subito sul tabellone. Quando hanno risposto tutte le squadre in gioco, il gioco mostra l'anno giusto e mette in risalto solo chi ha indovinato o ci è andato più vicino: 1 punto (2 con il jolly). A pari distanza (per esempio un anno in più e un anno in meno) il punto va a tutte e due. Nessun punto in meno. «Verifica ora» chiude il brano anche se manca qualche squadra.
+Ogni squadra scrive l'anno sul telefono e lo invia (una risposta per squadra). Sul tabellone, finché non hanno risposto tutti, si vede solo ✓ accanto a chi ha risposto: nessuno può copiare. Per una squadra senza telefono scrivi tu l'anno nella sua riga e premi Invio. Quando hanno risposto tutte (o finisce il tempo), il tabellone mostra tutti gli anni, dal più vicino al più lontano, e mette in risalto chi ha indovinato o ci è andato più vicino: 1 punto (2 con il jolly). A pari distanza il punto va a tutte e due. Nessun punto in meno.
 
 ## Brani sempre diversi
 
@@ -171,3 +171,5 @@ Tutte le squadre si prenotano e, in ordine di prenotazione, dicono un anno. Nel 
 Solo canzoni italiane. Il conduttore controlla le parole con il testo su Spotify. Se un brano non ha il testo, durante il gioco premi «Senza testo: cambia brano»: al suo posto ne arriva un altro e quello senza testo non viene più proposto, su nessun dispositivo.
 
 **Karaoke solo con il testo:** in ogni gioco c'è «Senza testo: niente karaoke». Se un brano su Spotify non ha il testo, premilo: per quel brano il karaoke non si può avviare, ora e nelle partite successive, e «Genera» non lo sceglie più come brano da karaoke.
+
+**Pulsante PRENOTA:** la prenotazione parte appena il dito tocca il pulsante, anche sul bordo.
