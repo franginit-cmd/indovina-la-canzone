@@ -165,3 +165,7 @@ Tutte le squadre si prenotano e, in ordine di prenotazione, dicono un anno. Nel 
 - Arrivati all'ultimo brano, «Brano successivo» aggiunge da solo 10 brani nuovi invece di ripetere l'ultimo.
 - Con «Nuova partita» ogni gioco riceve da solo una lista nuova. Le liste scritte da te restano come sono.
 - Giro di prova: «Cambia brano» pesca un altro brano facile; puoi anche scriverlo tu nel campo.
+
+## Continua la canzone
+
+Solo canzoni italiane. Il conduttore controlla le parole con il testo su Spotify. Se un brano non ha il testo, durante il gioco premi «Senza testo: cambia brano»: al suo posto ne arriva un altro e quello senza testo non viene più proposto, su nessun dispositivo.

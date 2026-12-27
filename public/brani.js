@@ -325,7 +325,6 @@ La bambola - Patty Pravo | 1968
 Il mio canto libero - Lucio Battisti | 1972
 Una donna per amico - Lucio Battisti | 1978
 Splendido splendente - Donatella Rettore | 1979
-Self Control - Raf | 1984
 Una storia importante - Eros Ramazzotti | 1985
 Vacanze romane - Matia Bazar | 1983
 Gli anni - 883 | 1995
